@@ -181,9 +181,9 @@ public class BankWebController {
     }
 
     @PostMapping("/friends/add")
-    public String addFriend(@RequestParam String displayName,@RequestParam String friendAccount,HttpSession session,RedirectAttributes flash) {
+    public String addFriend(@RequestParam String displayName,@RequestParam String friendEmail,HttpSession session,RedirectAttributes flash) {
         BankService.Account account=current(session);if(account==null)return "redirect:/";
-        try{bank.addFriend(account.number(),friendAccount.trim(),displayName);flash.addFlashAttribute("success","Friend added to your list.");}
+        try{bank.addFriendByIdentity(account.number(),displayName,friendEmail);flash.addFlashAttribute("success","Friend added to your list.");}
         catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}
         return "redirect:/dashboard";
     }
