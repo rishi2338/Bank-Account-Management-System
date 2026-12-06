@@ -98,6 +98,7 @@ public class BankWebController {
             model.addAttribute("savingsGoals", bank.savingsGoals(account.number()));
             model.addAttribute("budgets", bank.monthlyBudgets(account.number()));
             addCashflowChart(model, all);
+            addMonthlyOverview(model, all);
             return "dashboard";
         } catch (Exception e) {
             flash.addFlashAttribute("error", "Could not load your account. Please try again.");
@@ -488,6 +489,46 @@ public class BankWebController {
 
     private String pdfSafe(String value) {
         return value == null ? "" : value.replaceAll("[^\\x20-\\x7E]", "?");
+    }
+
+
+    public record CategorySpend(String label, double amount, String color, int percent) {}
+
+    private void addMonthlyOverview(Model model, List<BankService.Transaction> transactions) {
+        String currentMonth = YearMonth.now().toString();
+        double income = 0, expenses = 0;
+        Map<String,Double> categories = new LinkedHashMap<>();
+        categories.put("Transfers", 0.0);
+        categories.put("Withdrawals", 0.0);
+        categories.put("Other debits", 0.0);
+        for (BankService.Transaction tx : transactions) {
+            try {
+                String date = tx.date();
+                if (date == null || date.length() < 7 || !date.substring(0,7).equals(currentMonth)) continue;
+                String type = tx.type() == null ? "" : tx.type().toUpperCase(Locale.ROOT);
+                double amount = Math.max(0, tx.amount());
+                if (type.equals("DEPOSIT") || type.equals("ADMIN_CREDIT") || type.equals("TRANSFER_IN") || type.equals("SAVINGS_RELEASE")) {
+                    income += amount;
+                } else if (type.equals("WITHDRAWAL") || type.equals("ADMIN_DEBIT") || type.equals("TRANSFER_OUT") || type.equals("SAVINGS_ADD")) {
+                    expenses += amount;
+                    if (type.equals("TRANSFER_OUT")) categories.merge("Transfers", amount, Double::sum);
+                    else if (type.equals("WITHDRAWAL")) categories.merge("Withdrawals", amount, Double::sum);
+                    else categories.merge("Other debits", amount, Double::sum);
+                }
+            } catch (Exception ignored) { }
+        }
+        double total = categories.values().stream().mapToDouble(Double::doubleValue).sum();
+        List<CategorySpend> spend = new ArrayList<>();
+        String[] colors = {"#35c9f4", "#32dfa9", "#ffbd4a"};
+        int index = 0;
+        for (Map.Entry<String,Double> entry : categories.entrySet()) {
+            int percent = total > 0 ? (int)Math.round(entry.getValue() / total * 100) : 0;
+            spend.add(new CategorySpend(entry.getKey(), entry.getValue(), colors[index++], percent));
+        }
+        model.addAttribute("monthIncome", income);
+        model.addAttribute("monthExpenses", expenses);
+        model.addAttribute("categorySpend", spend);
+        model.addAttribute("hasMonthlyActivity", income > 0 || expenses > 0);
     }
 
     public record ChartMonth(String label, double credits, double debits, int creditHeight, int debitHeight) {}
