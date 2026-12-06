@@ -39,7 +39,7 @@
             <td><span class="type-pill" th:text="${tx.type()}">DEPOSIT</span></td>
             <td th:text="${tx.note()}">Description</td>
             <td class="right tx-amount">
-              <span th:if="${tx.type() == 'DEPOSIT' or tx.type() == 'ADMIN_CREDIT' or tx.type() == 'TRANSFER_IN'}">+</span><span th:unless="${tx.type() == 'DEPOSIT'}">−</span><span th:text="|₹${#numbers.formatDecimal(tx.amount(), 1, 'COMMA', 2, 'POINT')}|">₹0.00</span>
+              <span th:if="${tx.type() == 'DEPOSIT' or tx.type() == 'ADMIN_CREDIT' or tx.type() == 'TRANSFER_IN'}">+</span><span th:unless="${tx.type() == 'DEPOSIT' or tx.type() == 'ADMIN_CREDIT' or tx.type() == 'TRANSFER_IN'}">−</span><span th:text="|₹${#numbers.formatDecimal(tx.amount(), 1, 'COMMA', 2, 'POINT')}|">₹0.00</span>
             </td>
             <td><a class="receipt-link" th:href="@{/receipt/{id}(id=${tx.id()})}">View slip ↗</a></td>
           </tr>
