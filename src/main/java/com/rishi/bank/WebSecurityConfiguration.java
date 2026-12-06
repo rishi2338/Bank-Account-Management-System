@@ -14,6 +14,8 @@ public class WebSecurityConfiguration {
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
+                // Authentication and session logout are handled by BankWebController.
+                .logout(AbstractHttpConfigurer::disable)
                 .csrf(csrf -> {})
                 .headers(headers -> headers
                         .contentTypeOptions(options -> {})
