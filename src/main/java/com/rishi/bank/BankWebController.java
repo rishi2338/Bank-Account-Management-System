@@ -91,19 +91,49 @@ public class BankWebController {
         try {
             model.addAttribute("adminEmail", session.getAttribute("adminEmail"));
             model.addAttribute("accountCount", bank.totalAccounts());
+            model.addAttribute("activeCount", bank.activeAccounts());
+            model.addAttribute("suspendedCount", bank.suspendedAccounts());
             model.addAttribute("transactionCount", bank.totalTransactions());
             model.addAttribute("totalBalances", bank.totalBalances());
             model.addAttribute("accounts", bank.allAccounts());
+            model.addAttribute("recentTransactions", bank.recentAdminTransactions(25));
             return "admin";
         } catch (Exception e) {
             model.addAttribute("adminEmail", session.getAttribute("adminEmail"));
             model.addAttribute("accountCount", 0);
+            model.addAttribute("activeCount", 0);
+            model.addAttribute("suspendedCount", 0);
             model.addAttribute("transactionCount", 0);
             model.addAttribute("totalBalances", 0.0);
             model.addAttribute("accounts", java.util.List.of());
+            model.addAttribute("recentTransactions", java.util.List.of());
             model.addAttribute("adminError", "Unable to load admin data. Check the database connection.");
             return "admin";
         }
+    }
+
+    @PostMapping("/admin/account/status")
+    public String adminAccountStatus(@RequestParam String accountNumber, @RequestParam String status,
+                                     HttpSession session, RedirectAttributes flash) {
+        if (!Boolean.TRUE.equals(session.getAttribute("isAdmin"))) return "redirect:/";
+        try {
+            bank.setAccountStatus(accountNumber, status);
+            flash.addFlashAttribute("success", "Account status updated.");
+        } catch (Exception e) { flash.addFlashAttribute("error", safeMessage(e)); }
+        return "redirect:/admin";
+    }
+
+    @PostMapping("/admin/account/adjust")
+    public String adminAdjust(@RequestParam String accountNumber, @RequestParam double amount,
+                              @RequestParam String direction, @RequestParam String reason,
+                              HttpSession session, RedirectAttributes flash) {
+        if (!Boolean.TRUE.equals(session.getAttribute("isAdmin"))) return "redirect:/";
+        try {
+            if (!"CREDIT".equals(direction) && !"DEBIT".equals(direction)) throw new IllegalArgumentException("Choose a valid adjustment type.");
+            bank.adminAdjustBalance(accountNumber, amount, "CREDIT".equals(direction), reason);
+            flash.addFlashAttribute("success", "Adjustment recorded in the account ledger.");
+        } catch (Exception e) { flash.addFlashAttribute("error", safeMessage(e)); }
+        return "redirect:/admin";
     }
 
     @PostMapping("/admin/logout")
