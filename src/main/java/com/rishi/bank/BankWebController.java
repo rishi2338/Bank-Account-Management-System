@@ -41,6 +41,7 @@ public class BankWebController {
                 flash.addFlashAttribute("error", "The account number or PIN is incorrect.");
                 return "redirect:/";
             }
+            session.changeSessionId();
             session.setAttribute("bankAccount", account);
             session.setMaxInactiveInterval(20 * 60);
             return "redirect:/dashboard";
