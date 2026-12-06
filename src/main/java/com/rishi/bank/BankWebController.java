@@ -90,7 +90,9 @@ public class BankWebController {
             model.addAttribute("account", account);
             model.addAttribute("balance", bank.balance(account.number()));
             List<BankService.Transaction> all = bank.history(account.number());
-            model.addAttribute("transactions", all.stream().limit(6).toList());\n            model.addAttribute("beneficiaries", bank.beneficiaries(account.number()));\n            model.addAttribute("scheduledTransfers", bank.scheduledTransfers(account.number()));
+            model.addAttribute("transactions", all.stream().limit(6).toList());
+            model.addAttribute("beneficiaries", bank.beneficiaries(account.number()));
+            model.addAttribute("scheduledTransfers", bank.scheduledTransfers(account.number()));
             addCashflowChart(model, all);
             return "dashboard";
         } catch (Exception e) {
@@ -110,7 +112,8 @@ public class BankWebController {
             model.addAttribute("transactionCount", bank.totalTransactions());
             model.addAttribute("totalBalances", bank.totalBalances());
             model.addAttribute("accounts", bank.allAccounts());
-            model.addAttribute("recentTransactions", bank.recentAdminTransactions(25));\n            model.addAttribute("scheduledTransfers", bank.allScheduledTransfers());
+            model.addAttribute("recentTransactions", bank.recentAdminTransactions(25));
+            model.addAttribute("scheduledTransfers", bank.allScheduledTransfers());
             return "admin";
         } catch (Exception e) {
             model.addAttribute("adminEmail", session.getAttribute("adminEmail"));
@@ -120,7 +123,8 @@ public class BankWebController {
             model.addAttribute("transactionCount", 0);
             model.addAttribute("totalBalances", 0.0);
             model.addAttribute("accounts", java.util.List.of());
-            model.addAttribute("recentTransactions", java.util.List.of());\n            model.addAttribute("scheduledTransfers", java.util.List.of());
+            model.addAttribute("recentTransactions", java.util.List.of());
+            model.addAttribute("scheduledTransfers", java.util.List.of());
             model.addAttribute("adminError", "Unable to load admin data. Check the database connection.");
             return "admin";
         }
