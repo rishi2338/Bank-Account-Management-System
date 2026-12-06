@@ -29,3 +29,10 @@
 .positive-text{color:#9ce8ce!important}.negative-text{color:#ffb4a9!important}
 @media(max-width:900px){.customer-facts{grid-template-columns:1fr 1fr}.admin-tools{align-items:stretch;flex-direction:column}.adjust-form{align-items:stretch}.adjust-form strong{width:100%}}
 @media(max-width:600px){.customer-facts{grid-template-columns:1fr}.admin-metrics{grid-template-columns:1fr}.admin-metric:last-child{grid-column:auto}.admin-tools input{width:100%}}
+
+.transfer-icon{background:#243754;color:#b9d0ff}
+.transfer-block{align-items:flex-start;flex-wrap:wrap}
+.transfer-form{display:grid;grid-template-columns:minmax(140px,1fr) minmax(100px,.7fr) auto;gap:8px;width:100%;padding-left:50px}
+.transfer-form input{min-width:0;width:100%;background:#091525;border:1px solid #30445e;border-radius:10px;padding:10px;color:var(--text);font-size:11px}
+.transfer-form input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #8ab9ff1b}
+@media(max-width:720px){.transfer-form{padding-left:0;grid-template-columns:1fr 1fr}.transfer-form button{grid-column:1/-1}}
