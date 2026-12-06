@@ -1,53 +1,42 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Transactions | Account Portal</title>
-<link rel="stylesheet" th:href="@{/css/bank.css}">
-</head>
-<body class="app-body">
-
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transaction Centre | Northstar</title><link rel="stylesheet" th:href="@{/css/bank.css}"></head>
+<body class="app-body customer-body">
 <aside class="sidebar">
-  <a class="brand" href="/dashboard">ACCOUNT<span>PORTAL</span></a>
-  <p class="side-label">ACCOUNT</p>
-  <a class="nav" href="/dashboard">◈ <span>Overview</span></a>
-  <a class="nav active" href="/transactions">▤ <span>Transactions</span></a>
-  <div class="side-bottom">
-    <div class="profile">
-      <div class="avatar" th:text="${#strings.substring(account.holder(),0,1)}">A</div>
-      <div><strong th:text="${account.holder()}">Account holder</strong><small th:text="|A/C •••• ${#strings.substring(account.number(), #strings.length(account.number()) - 4)}|">A/C •••• 0000</small></div>
-    </div>
-    <form method="post" th:action="@{/logout}">
-<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="nav logout" type="submit">↪ <span>Sign out</span></button></form>
-  </div>
+<a class="brand" href="/dashboard">NORTHSTAR<span>PRIVATE CLIENT</span></a><p class="side-label">PRIVATE BANKING</p>
+<a class="nav" href="/dashboard">◈ <span>Overview</span></a><a class="nav active" href="/transactions">▤ <span>Transactions</span></a>
+<div class="side-bottom"><div class="profile"><div class="avatar" th:text="${#strings.substring(account.holder(),0,1)}">N</div><div><strong th:text="${account.holder()}">Account holder</strong><small th:text="|A/C •••• ${#strings.substring(account.number(), #strings.length(account.number()) - 4)}|">A/C •••• 0000</small></div></div>
+<form method="post" th:action="@{/logout}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="nav logout" type="submit">↪ <span>Sign out</span></button></form></div>
 </aside>
 <main class="main-content">
-  <header class="page-head">
-    <div><p class="eyebrow">ACCOUNT ACTIVITY</p><h1>Transactions</h1><p class="muted">A complete record of your account activity.</p></div>
-    <div class="receipt-actions"><a class="button secondary" href="/dashboard">← Dashboard</a><a class="button" href="/statement.csv">Download CSV statement</a></div>
-  </header>
-  <div class="panel table-panel">
-    <div class="section-head"><div><h2>All simulated entries</h2><p class="muted" th:text="|${transactions.size()} records|">0 records</p></div></div>
-    <div class="empty" th:if="${#lists.isEmpty(transactions)}">No transactions have been recorded yet.</div>
-    <div class="table-wrap" th:unless="${#lists.isEmpty(transactions)}">
-      <table>
-        <thead><tr><th>DATE</th><th>TYPE</th><th>DESCRIPTION</th><th class="right">AMOUNT</th><th>SLIP</th></tr></thead>
-        <tbody>
-          <tr th:each="tx : ${transactions}">
-            <td th:text="${tx.date()}">Date</td>
-            <td><span class="type-pill" th:text="${tx.type()}">DEPOSIT</span></td>
-            <td th:text="${tx.note()}">Description</td>
-            <td class="right tx-amount">
-              <span th:if="${tx.type() == 'DEPOSIT' or tx.type() == 'ADMIN_CREDIT' or tx.type() == 'TRANSFER_IN'}">+</span><span th:unless="${tx.type() == 'DEPOSIT' or tx.type() == 'ADMIN_CREDIT' or tx.type() == 'TRANSFER_IN'}">−</span><span th:text="|₹${#numbers.formatDecimal(tx.amount(), 1, 'COMMA', 2, 'POINT')}|">₹0.00</span>
-            </td>
-            <td><a class="receipt-link" th:href="@{/receipt/{id}(id=${tx.id()})}">View slip ↗</a></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-  <p class="demo-warning">Software project only · No real banking services or funds are provided.</p>
+<header class="page-head"><div><p class="eyebrow">PRIVATE CLIENT · ACCOUNT ACTIVITY</p><h1>Transaction centre</h1><p class="muted">Search, review and export your complete account activity.</p></div><div class="receipt-actions"><a class="button secondary" href="/dashboard">← Dashboard</a><a class="button" href="/statement.csv">Download CSV statement</a></div></header>
+<section class="customer-facts transaction-summary">
+<article class="fact-card"><span>ALL TRANSACTIONS</span><strong th:text="${transactionCount}">0</strong><small>Recorded account entries</small></article>
+<article class="fact-card"><span>TOTAL CREDITS</span><strong class="fact-active" th:text="${'₹' + #numbers.formatDecimal(totalCredits,1,'COMMA',2,'POINT')}">₹0.00</strong><small>Deposits and incoming transfers</small></article>
+<article class="fact-card"><span>TOTAL DEBITS</span><strong th:text="${'₹' + #numbers.formatDecimal(totalDebits,1,'COMMA',2,'POINT')}">₹0.00</strong><small>Withdrawals and outgoing transfers</small></article>
+</section>
+<section class="panel table-panel transaction-centre">
+<div class="section-head"><div><h2>Account statement</h2><p class="muted">Every entry is linked to its transaction slip.</p></div><span class="admin-count" th:text="${transactionCount} + ' ENTRIES'">0 ENTRIES</span></div>
+<div class="transaction-filters">
+<input id="transactionSearch" type="search" placeholder="Search description or reference…" aria-label="Search transactions">
+<select id="transactionType" aria-label="Filter transaction type"><option value="ALL">All transaction types</option><option value="DEPOSIT">Deposits</option><option value="WITHDRAWAL">Withdrawals</option><option value="TRANSFER_IN">Incoming transfers</option><option value="TRANSFER_OUT">Outgoing transfers</option><option value="ADMIN_CREDIT">Credits</option><option value="ADMIN_DEBIT">Debits</option></select>
+<span id="transactionResultCount" class="muted" th:text="${transactionCount} + ' results'">0 results</span>
+</div>
+<div class="empty" th:if="${#lists.isEmpty(transactions)}">No transactions have been recorded yet.</div>
+<div class="table-wrap" th:unless="${#lists.isEmpty(transactions)}"><table id="transactionTable">
+<thead><tr><th>DATE</th><th>REFERENCE</th><th>TYPE</th><th>DESCRIPTION</th><th class="right">AMOUNT</th><th>SLIP</th></tr></thead>
+<tbody><tr th:each="tx : ${transactions}" class="transaction-entry" th:attr="data-type=${tx.type()}">
+<td th:text="${tx.date()}">Date</td><td th:text="${'NS-' + tx.id()}">NS-000</td>
+<td><span class="type-pill" th:text="${tx.type()}">DEPOSIT</span></td><td th:text="${tx.note()}">Description</td>
+<td class="right" th:classappend="${tx.type() == 'DEPOSIT' or tx.type() == 'ADMIN_CREDIT' or tx.type() == 'TRANSFER_IN' ? 'positive-text' : 'negative-text'}">
+<span th:text="${tx.type() == 'DEPOSIT' or tx.type() == 'ADMIN_CREDIT' or tx.type() == 'TRANSFER_IN' ? '+' : '−'}">+</span><span th:text="|₹${#numbers.formatDecimal(tx.amount(),1,'COMMA',2,'POINT')}|">₹0.00</span></td>
+<td><a class="receipt-link" th:href="@{/receipt/{id}(id=${tx.id()})}">View slip ↗</a></td>
+</tr></tbody></table></div>
+<p id="transactionNoResults" class="empty" hidden>No transactions match these filters.</p>
+</section>
+<p class="demo-warning">Statements and receipts are generated by this academic software simulation. They are not bank-issued financial documents.</p>
 </main>
-</body>
-</html>
+<script>
+(()=>{const search=document.getElementById('transactionSearch'),type=document.getElementById('transactionType'),rows=[...document.querySelectorAll('.transaction-entry')],count=document.getElementById('transactionResultCount'),empty=document.getElementById('transactionNoResults');const apply=()=>{const q=search.value.trim().toLowerCase(),t=type.value;let n=0;rows.forEach(row=>{const show=(!q||row.textContent.toLowerCase().includes(q))&&(t==='ALL'||row.dataset.type===t);row.hidden=!show;if(show)n++;});count.textContent=n+' result'+(n===1?'':'s');empty.hidden=n!==0;};search.addEventListener('input',apply);type.addEventListener('change',apply);})();
+</script>
+</body></html>
