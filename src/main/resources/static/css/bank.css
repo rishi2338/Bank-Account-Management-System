@@ -78,3 +78,19 @@ body.receipt-page{background:white!important;color:#18283a!important}
 .receipt-paper{box-shadow:none;border:0;border-radius:0;padding:8mm;background:white!important}
 .receipt-actions{display:none!important}
 }
+
+/* Restored customer transaction controls and server-rendered cash-flow chart */
+.banking-actions{margin-top:24px}
+.money-form{flex:1;min-width:220px}
+.money-form input{flex:1;min-width:90px}
+.cashflow-chart{height:245px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,2vw,20px);align-items:stretch;padding:14px 5px 0;border-bottom:1px solid #ffffff18}
+.cashflow-month{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px}
+.cashflow-bars{height:calc(100% - 25px);width:100%;display:flex;align-items:flex-end;justify-content:center;gap:5px;border-bottom:1px solid #ffffff0d}
+.cashflow-bar{width:min(32px,38%);min-height:0;border-radius:7px 7px 2px 2px;transition:height .25s ease,filter .2s}
+.cashflow-bar:hover{filter:brightness(1.25)}
+.credit-bar{background:linear-gradient(180deg,#83e5c9,#3d9f8b)}
+.debit-bar{background:linear-gradient(180deg,#f0ad9a,#b96862)}
+.cashflow-label{font-size:11px;color:#9aabc0;white-space:nowrap}
+.chart-empty{margin:12px 0 0;text-align:center;color:#9aabc0;font-size:11px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:720px){.money-form{padding-left:0;width:100%;min-width:0}.cashflow-chart{height:220px;gap:5px}.cashflow-label{font-size:9px}.cashflow-bars{gap:3px}.cashflow-bar{width:42%}}
