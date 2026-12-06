@@ -109,6 +109,18 @@ public final class Database {
                     ? "CREATE TABLE IF NOT EXISTS friends (id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, owner_account VARCHAR(15) NOT NULL, friend_account VARCHAR(15) NOT NULL, display_name VARCHAR(80) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY uq_friend_owner_account(owner_account,friend_account), CONSTRAINT fk_friend_owner FOREIGN KEY(owner_account) REFERENCES accounts(account_no), CONSTRAINT fk_friend_account FOREIGN KEY(friend_account) REFERENCES accounts(account_no))"
                     : "CREATE TABLE IF NOT EXISTS friends (id INTEGER PRIMARY KEY AUTOINCREMENT, owner_account TEXT NOT NULL, friend_account TEXT NOT NULL, display_name TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(owner_account,friend_account), FOREIGN KEY(owner_account) REFERENCES accounts(account_no), FOREIGN KEY(friend_account) REFERENCES accounts(account_no))";
             statement.execute(friends);
+            String virtualCards = useTiDb()
+                    ? "CREATE TABLE IF NOT EXISTS virtual_cards (id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, owner_account VARCHAR(15) NOT NULL, nickname VARCHAR(60) NOT NULL, last_four CHAR(4) NOT NULL, monthly_limit DECIMAL(15,2) NOT NULL, status VARCHAR(12) NOT NULL DEFAULT 'ACTIVE', created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_virtual_cards_owner(owner_account), CONSTRAINT fk_virtual_card_owner FOREIGN KEY(owner_account) REFERENCES accounts(account_no))"
+                    : "CREATE TABLE IF NOT EXISTS virtual_cards (id INTEGER PRIMARY KEY AUTOINCREMENT, owner_account TEXT NOT NULL, nickname TEXT NOT NULL, last_four TEXT NOT NULL, monthly_limit REAL NOT NULL, status TEXT NOT NULL DEFAULT 'ACTIVE', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(owner_account) REFERENCES accounts(account_no))";
+            String savingsGoals = useTiDb()
+                    ? "CREATE TABLE IF NOT EXISTS savings_goals (id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, owner_account VARCHAR(15) NOT NULL, title VARCHAR(60) NOT NULL, target_amount DECIMAL(15,2) NOT NULL, saved_amount DECIMAL(15,2) NOT NULL DEFAULT 0, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_savings_owner(owner_account), CONSTRAINT fk_savings_owner FOREIGN KEY(owner_account) REFERENCES accounts(account_no))"
+                    : "CREATE TABLE IF NOT EXISTS savings_goals (id INTEGER PRIMARY KEY AUTOINCREMENT, owner_account TEXT NOT NULL, title TEXT NOT NULL, target_amount REAL NOT NULL, saved_amount REAL NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(owner_account) REFERENCES accounts(account_no))";
+            String monthlyBudgets = useTiDb()
+                    ? "CREATE TABLE IF NOT EXISTS monthly_budgets (id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, owner_account VARCHAR(15) NOT NULL, category VARCHAR(20) NOT NULL, monthly_limit DECIMAL(15,2) NOT NULL, UNIQUE KEY uq_budget_owner_category(owner_account,category), CONSTRAINT fk_budget_owner FOREIGN KEY(owner_account) REFERENCES accounts(account_no))"
+                    : "CREATE TABLE IF NOT EXISTS monthly_budgets (id INTEGER PRIMARY KEY AUTOINCREMENT, owner_account TEXT NOT NULL, category TEXT NOT NULL, monthly_limit REAL NOT NULL, UNIQUE(owner_account,category), FOREIGN KEY(owner_account) REFERENCES accounts(account_no))";
+            statement.execute(virtualCards);
+            statement.execute(savingsGoals);
+            statement.execute(monthlyBudgets);
             ensureEmailIndex(connection);
         } catch (SQLException e) {
             throw new IllegalStateException("Could not initialize database: " + e.getMessage(), e);
