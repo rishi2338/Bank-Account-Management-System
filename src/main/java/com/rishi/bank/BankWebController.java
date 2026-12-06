@@ -20,11 +20,11 @@ public class BankWebController {
     public String registerPage() { return "register"; }
 
     @PostMapping("/register")
-    public String register(@RequestParam String name, @RequestParam String pin,
+    public String register(@RequestParam String name, @RequestParam String email, @RequestParam String pin,
                            @RequestParam(defaultValue = "0") double openingDeposit,
                            RedirectAttributes flash) {
         try {
-            BankService.Account account = bank.createAccount(name, pin, openingDeposit);
+            BankService.Account account = bank.createAccount(name, email, pin, openingDeposit);
             flash.addFlashAttribute("success", "Account created. Your account number is " + account.number());
             return "redirect:/";
         } catch (Exception e) {
@@ -34,12 +34,12 @@ public class BankWebController {
     }
 
     @PostMapping("/login")
-    public String login(@RequestParam String accountNumber, @RequestParam String pin,
+    public String login(@RequestParam String email, @RequestParam String pin,
                         HttpSession session, HttpServletRequest request, RedirectAttributes flash) {
         try {
-            BankService.Account account = bank.login(accountNumber, pin);
+            BankService.Account account = bank.login(email, pin);
             if (account == null) {
-                flash.addFlashAttribute("error", "The account number or PIN is incorrect.");
+                flash.addFlashAttribute("error", "The email address or PIN is incorrect.");
                 return "redirect:/";
             }
             request.changeSessionId();
