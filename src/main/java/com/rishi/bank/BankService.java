@@ -31,8 +31,9 @@ public class BankService {
         return storedHash != null && pinEncoder.matches(pin, storedHash);
     }
 
-    public Account createAccount(String name, String pin, double openingDeposit) throws SQLException {
+    public Account createAccount(String name, String email, String pin, double openingDeposit) throws SQLException {
         if (name == null || name.trim().length() < 2) throw new IllegalArgumentException("Enter a valid name.");
+        if (email == null || !email.contains("@") || email.trim().length() > 254) throw new IllegalArgumentException("Enter a valid email address.");
         if (pin == null || !pin.matches("\\d{4}")) throw new IllegalArgumentException("PIN must contain exactly 4 digits.");
         if (!Double.isFinite(openingDeposit) || openingDeposit < 0) throw new IllegalArgumentException("Opening deposit cannot be negative.");
         String number;
@@ -40,8 +41,8 @@ public class BankService {
             do { number = String.valueOf(1000000000L + random.nextInt(900000000)); }
             while (accountExists(c, number));
             c.setAutoCommit(false);
-            try (PreparedStatement p = c.prepareStatement("INSERT INTO accounts(account_no,holder_name,pin_hash,balance) VALUES(?,?,?,?)")) {
-                p.setString(1, number); p.setString(2, name.trim()); p.setString(3, hashPin(pin)); p.setDouble(4, openingDeposit); p.executeUpdate();
+            try (PreparedStatement p = c.prepareStatement("INSERT INTO accounts(account_no,holder_name,email,pin_hash,balance) VALUES(?,?,?,?,?)")) {
+                p.setString(1, number); p.setString(2, name.trim()); p.setString(3, email.trim().toLowerCase()); p.setString(4, hashPin(pin)); p.setDouble(5, openingDeposit); p.executeUpdate();
             }
             if (openingDeposit > 0) addTransaction(c, number, "DEPOSIT", openingDeposit, "Opening deposit");
             c.commit();
@@ -55,16 +56,17 @@ public class BankService {
         }
     }
 
-    public Account login(String number, String pin) throws SQLException {
+    public Account login(String emailOrAccountNumber, String pin) throws SQLException {
         try (Connection c = Database.connect(); PreparedStatement p = c.prepareStatement(
-                "SELECT account_no,holder_name,balance,pin_hash FROM accounts WHERE account_no=?")) {
-            p.setString(1, number.trim());
+                "SELECT account_no,holder_name,balance,pin_hash FROM accounts WHERE LOWER(email)=LOWER(?) OR account_no=?")) {
+            p.setString(1, emailOrAccountNumber.trim());
+            p.setString(2, emailOrAccountNumber.trim());
             try (ResultSet r = p.executeQuery()) {
                 if (!r.next() || !verifyPin(pin, r.getString("pin_hash"))) return null;
                 String storedHash = r.getString("pin_hash");
                 if (storedHash.matches("[0-9a-fA-F]{64}")) {
                     try (PreparedStatement update = c.prepareStatement("UPDATE accounts SET pin_hash=? WHERE account_no=?")) {
-                        update.setString(1, hashPin(pin)); update.setString(2, number.trim()); update.executeUpdate();
+                        update.setString(1, hashPin(pin)); update.setString(2, r.getString("account_no")); update.executeUpdate();
                     }
                 }
                 return new Account(r.getString("account_no"), r.getString("holder_name"), r.getDouble("balance"));
