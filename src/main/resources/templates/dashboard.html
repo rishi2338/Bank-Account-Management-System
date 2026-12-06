@@ -13,37 +13,21 @@
 <article class="fact-card"><span>ACCOUNT NUMBER</span><strong th:text="|•••• ${#strings.substring(account.number(), #strings.length(account.number()) - 4)}|">•••• 0000</strong><small>Protected display</small></article>
 <article class="fact-card"><span>ACCOUNT STATUS</span><strong class="fact-active">Active</strong><small>Account access available</small></article>
 </section>
-<section class="analytics-panel panel"><div class="section-head"><div><h2>Cash flow analytics</h2><p class="muted">Monthly credits and debits · last six months</p></div><span class="chart-key"><i></i> Credits <i class="debit-key"></i> Debits</span></div><div class="chart-wrap" id="cashflowChartWrap"><div id="cashflowFallback" class="cashflow-native" role="img" aria-label="Monthly credits and debits chart"></div></div></section><script th:inline="javascript">
-(()=> {
-  const host=document.getElementById('cashflowFallback');
-  if(!host) return;
-  const labels=/*[[${chartLabels}]]*/ [];
-  const credits=/*[[${chartCredits}]]*/ [];
-  const debits=/*[[${chartDebits}]]*/ [];
-  const money=value=>'₹'+Number(value||0).toLocaleString('en-IN',{maximumFractionDigits:0});
-  const max=Math.max(1,...credits,...debits);
-  host.style.cssText='display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,2vw,18px);height:100%;min-height:210px;align-items:end;padding:12px 4px 0;';
-  labels.forEach((label,index)=>{
-    const group=document.createElement('div');
-    group.style.cssText='display:flex;flex-direction:column;align-items:center;justify-content:end;gap:9px;min-width:0;height:100%;';
-    const pair=document.createElement('div');
-    pair.style.cssText='display:flex;align-items:end;justify-content:center;gap:5px;width:100%;height:calc(100% - 26px);';
-    const series=[]; series.push([credits[index]||0,'#63cdb0','Credits']); series.push([debits[index]||0,'#e59b88','Debits']); series.forEach(([value,color,name])=>{
-      const bar=document.createElement('div');
-      const height=value>0?Math.max(3,(Number(value)/max)*100):0;
-      bar.style.cssText='width:min(30px,38%);height:'+height+'%;min-height:'+(value>0?'3px':'0')+';background:'+color+';border-radius:6px 6px 2px 2px;transition:height .35s ease;';
-      bar.title=name+': '+money(value);
-      pair.appendChild(bar);
-    });
-    const caption=document.createElement('span');
-    caption.textContent=label;
-    caption.style.cssText='font-size:11px;color:#9aabc0;white-space:nowrap;';
-    group.append(pair,caption);
-    host.appendChild(group);
-  });
-  if(!labels.length){
-    host.textContent='No transaction data available for this period.';
-    host.style.cssText+='display:flex;align-items:center;justify-content:center;color:#9aabc0;';
-  }
-})();
-</script></body></html>
+<section class="content-grid banking-actions">
+<article class="actions-panel panel"><div class="section-head"><div><h2>Move money</h2><p class="muted">Deposit or withdraw from this account</p></div></div>
+<div class="action-block"><div class="action-icon">＋</div><div class="action-copy"><strong>Deposit funds</strong><small>Add funds to your simulated balance</small></div>
+<form class="inline-form money-form" method="post" th:action="@{/deposit}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><label class="sr-only" for="depositAmount">Deposit amount in rupees</label><input id="depositAmount" name="amount" type="number" min="0.01" step="0.01" max="10000000" placeholder="₹ Amount" required><button class="button small" type="submit">Deposit</button></form></div>
+<div class="action-block"><div class="action-icon coral">−</div><div class="action-copy"><strong>Withdraw funds</strong><small>Withdraw from your available balance</small></div>
+<form class="inline-form money-form" method="post" th:action="@{/withdraw}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><label class="sr-only" for="withdrawAmount">Withdrawal amount in rupees</label><input id="withdrawAmount" name="amount" type="number" min="0.01" step="0.01" max="10000000" placeholder="₹ Amount" required><button class="button small secondary" type="submit">Withdraw</button></form></div></article>
+<article class="actions-panel panel"><div class="section-head"><div><h2>Bank transfer</h2><p class="muted">Transfer funds to another active test account</p></div></div>
+<div class="action-block transfer-block"><div class="action-icon transfer-icon">⇄</div><div class="action-copy"><strong>Account transfer</strong><small>Both sides are recorded in the ledger</small></div>
+<form class="transfer-form" method="post" th:action="@{/transfer}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><label class="sr-only" for="recipientAccount">Recipient account number</label><input id="recipientAccount" name="recipientAccount" inputmode="numeric" pattern="[0-9]{10,15}" maxlength="15" placeholder="Recipient account number" required><label class="sr-only" for="transferAmount">Transfer amount</label><input id="transferAmount" name="amount" type="number" min="0.01" step="0.01" max="10000000" placeholder="₹ Amount" required><button class="button small" type="submit">Transfer</button></form></div>
+<p class="muted">Transfers are simulated and only work between active accounts in this project database.</p></article></section>
+<section class="analytics-panel panel"><div class="section-head"><div><h2>Cash flow analytics</h2><p class="muted">Monthly credits and debits · last six months</p></div><span class="chart-key"><i></i> Credits <i class="debit-key"></i> Debits</span></div>
+<div class="cashflow-chart" role="img" aria-label="Monthly credits and debits for the last six months">
+<div class="cashflow-month" th:each="month : ${chartMonths}"><div class="cashflow-bars">
+<div class="cashflow-bar credit-bar" th:style="|height:${month.creditHeight()}%|" th:title="|Credits: ₹${#numbers.formatDecimal(month.credits(),1,'COMMA',2,'POINT')}|"></div>
+<div class="cashflow-bar debit-bar" th:style="|height:${month.debitHeight()}%|" th:title="|Debits: ₹${#numbers.formatDecimal(month.debits(),1,'COMMA',2,'POINT')}|"></div>
+</div><span class="cashflow-label" th:text="${month.label()}">Jan 26</span></div></div>
+<p class="chart-empty" th:if="${!hasCashflow}">No deposits, withdrawals or transfers recorded in the last six months.</p></section>
+</body></html>
