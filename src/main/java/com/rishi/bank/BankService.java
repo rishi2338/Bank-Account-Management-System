@@ -436,6 +436,48 @@ public class BankService {
         return rows;
     }
 
+
+    public record AdminVirtualCard(long id,String ownerAccount,String ownerName,String nickname,String lastFour,double monthlyLimit,String status,String createdAt) {}
+    public record AdminSavingsGoal(long id,String ownerAccount,String ownerName,String title,double targetAmount,double savedAmount,String createdAt) {
+        public double progress(){return targetAmount<=0?0:Math.min(100,savedAmount*100.0/targetAmount);}
+    }
+    public record AdminBudget(String ownerAccount,String ownerName,String category,double monthlyLimit,double spent) {
+        public double remaining(){return Math.max(0,monthlyLimit-spent);}
+    }
+    public List<AdminVirtualCard> allVirtualCards()throws SQLException {
+        List<AdminVirtualCard> rows=new ArrayList<>();
+        String sql="SELECT v.id,v.owner_account,a.holder_name,v.nickname,v.last_four,v.monthly_limit,v.status,v.created_at FROM virtual_cards v JOIN accounts a ON a.account_no=v.owner_account ORDER BY v.created_at DESC";
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement(sql);ResultSet r=p.executeQuery()){
+            while(r.next())rows.add(new AdminVirtualCard(r.getLong(1),r.getString(2),r.getString(3),r.getString(4),r.getString(5),r.getDouble(6),r.getString(7),r.getString(8)));
+        }return rows;
+    }
+    public void adminSetVirtualCardStatus(long id,String status)throws SQLException {
+        if(!"ACTIVE".equals(status)&&!"FROZEN".equals(status))throw new IllegalArgumentException("Choose a valid card status.");
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("UPDATE virtual_cards SET status=? WHERE id=?")){
+            p.setString(1,status);p.setLong(2,id);if(p.executeUpdate()!=1)throw new IllegalArgumentException("Virtual card not found.");
+        }
+    }
+    public List<AdminSavingsGoal> allSavingsGoals()throws SQLException {
+        List<AdminSavingsGoal> rows=new ArrayList<>();
+        String sql="SELECT g.id,g.owner_account,a.holder_name,g.title,g.target_amount,g.saved_amount,g.created_at FROM savings_goals g JOIN accounts a ON a.account_no=g.owner_account ORDER BY g.created_at DESC";
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement(sql);ResultSet r=p.executeQuery()){
+            while(r.next())rows.add(new AdminSavingsGoal(r.getLong(1),r.getString(2),r.getString(3),r.getString(4),r.getDouble(5),r.getDouble(6),r.getString(7)));
+        }return rows;
+    }
+    public List<AdminBudget> allMonthlyBudgets()throws SQLException {
+        List<AdminBudget> rows=new ArrayList<>();
+        String start=YearMonth.now().atDay(1).toString();
+        String sql="SELECT b.owner_account,a.holder_name,b.category,b.monthly_limit,COALESCE(SUM(CASE " +
+                "WHEN b.category='WITHDRAWALS' AND t.type='WITHDRAWAL' THEN t.amount " +
+                "WHEN b.category='TRANSFERS' AND t.type='TRANSFER_OUT' THEN t.amount " +
+                "WHEN b.category='OTHER' AND t.type='ADMIN_DEBIT' THEN t.amount ELSE 0 END),0) " +
+                "FROM monthly_budgets b JOIN accounts a ON a.account_no=b.owner_account " +
+                "LEFT JOIN transactions t ON t.account_no=b.owner_account AND t.created_at>=? " +
+                "GROUP BY b.owner_account,a.holder_name,b.category,b.monthly_limit ORDER BY a.holder_name,b.category";
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement(sql)){
+            p.setString(1,start);try(ResultSet r=p.executeQuery()){while(r.next())rows.add(new AdminBudget(r.getString(1),r.getString(2),r.getString(3),r.getDouble(4),r.getDouble(5)));}
+        }return rows;
+    }
     private void validateAmount(double amount) {
         if (!Double.isFinite(amount) || amount <= 0) throw new IllegalArgumentException("Amount must be greater than zero.");
     }
