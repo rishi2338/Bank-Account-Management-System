@@ -271,14 +271,25 @@ public class BankService {
         }
         return rows;
     }
-    public void addFriend(String owner,String friendAccount,String displayName)throws SQLException {
-        if(friendAccount==null||!friendAccount.matches("[0-9]{10,15}")||friendAccount.equals(owner))throw new IllegalArgumentException("Enter a valid account number belonging to another customer.");
-        if(displayName==null||displayName.trim().length()<2||displayName.trim().length()>80)throw new IllegalArgumentException("Friend name must be between 2 and 80 characters.");
-        try(Connection c=Database.connect();PreparedStatement check=c.prepareStatement("SELECT account_status FROM accounts WHERE account_no=?")) {
-            check.setString(1,friendAccount);
-            try(ResultSet r=check.executeQuery()){if(!r.next()||!"ACTIVE".equalsIgnoreCase(r.getString(1)))throw new IllegalArgumentException("That account is unavailable or inactive.");}
+    public void addFriendByIdentity(String owner,String displayName,String friendEmail)throws SQLException {
+        String name=displayName==null?"":displayName.trim();
+        String email=friendEmail==null?"":friendEmail.trim().toLowerCase(java.util.Locale.ROOT);
+        if(name.length()<2||name.length()>120)throw new IllegalArgumentException("Enter the friend's full name (2 to 120 characters).");
+        if(email.length()>254||!email.matches("^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?(?:\\.[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?)+$"))throw new IllegalArgumentException("Enter a valid registered email address.");
+        try(Connection c=Database.connect()) {
+            String friendAccount=null,accountName=null;
+            try(PreparedStatement p=c.prepareStatement("SELECT account_no,holder_name FROM accounts WHERE LOWER(TRIM(holder_name))=LOWER(?) AND LOWER(email)=LOWER(?) AND account_status='ACTIVE'")) {
+                p.setString(1,name);p.setString(2,email);
+                try(ResultSet r=p.executeQuery()){
+                    if(!r.next())throw new IllegalArgumentException("No active account matches that exact name and registered email.");
+                    friendAccount=r.getString(1);accountName=r.getString(2);
+                    if(r.next())throw new IllegalArgumentException("More than one account matches. Ask the recipient to contact support.");
+                }
+            }
+            if(friendAccount.equals(owner))throw new IllegalArgumentException("You cannot add your own account.");
             try(PreparedStatement p=c.prepareStatement("INSERT INTO friends(owner_account,friend_account,display_name) VALUES(?,?,?)")) {
-                p.setString(1,owner);p.setString(2,friendAccount);p.setString(3,displayName.trim());p.executeUpdate();
+                p.setString(1,owner);p.setString(2,friendAccount);p.setString(3,accountName);
+                p.executeUpdate();
             } catch(SQLException e){if(e.getMessage()!=null&&e.getMessage().toLowerCase().contains("unique"))throw new IllegalArgumentException("This account is already in your friends list.");throw e;}
         }
     }
