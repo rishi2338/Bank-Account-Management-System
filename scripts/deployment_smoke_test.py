@@ -104,11 +104,11 @@ def main():
     assert "75.00" in dashboard, "Expected balance after deposit/withdrawal is 75.00"
 
     # An overdraw must be rejected and must not change the balance.
-    status, dashboard = app.post_form("/withdraw", {"amount": "1000.00"}, "/dashboard")
+    status, rejected_withdrawal = app.post_form("/withdraw", {"amount": "1000.00"}, "/dashboard")
     assert status == 200
+    assert "Insufficient balance" in rejected_withdrawal, "Overdraw should show a validation message"
     dashboard = app.get("/dashboard")
-    assert "75.00" in dashboard
-    assert "Insufficient balance" in dashboard
+    assert "75.00" in dashboard, "Rejected withdrawal changed the balance"
 
     transactions = app.get("/transactions")
     assert "Cash deposit" in transactions
