@@ -69,7 +69,7 @@ public final class Database {
         if (useTiDb()) {
             accounts = "CREATE TABLE IF NOT EXISTS accounts (" +
                     "account_no VARCHAR(15) PRIMARY KEY, holder_name VARCHAR(120) NOT NULL, " +
-                    "email VARCHAR(254), pin_hash VARCHAR(255) NOT NULL, balance DECIMAL(15,2) NOT NULL DEFAULT 0, " +
+                    "email VARCHAR(254), pin_hash VARCHAR(255) NOT NULL, balance DECIMAL(15,2) NOT NULL DEFAULT 0, account_status VARCHAR(16) NOT NULL DEFAULT 'ACTIVE', " +
                     "created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)";
             transactions = "CREATE TABLE IF NOT EXISTS transactions (" +
                     "id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, account_no VARCHAR(15) NOT NULL, " +
@@ -80,7 +80,7 @@ public final class Database {
         } else {
             accounts = "CREATE TABLE IF NOT EXISTS accounts (" +
                     "account_no TEXT PRIMARY KEY, holder_name TEXT NOT NULL, email TEXT, pin_hash TEXT NOT NULL, " +
-                    "balance REAL NOT NULL DEFAULT 0 CHECK(balance >= 0), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)";
+                    "balance REAL NOT NULL DEFAULT 0 CHECK(balance >= 0), account_status TEXT NOT NULL DEFAULT 'ACTIVE', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)";
             transactions = "CREATE TABLE IF NOT EXISTS transactions (" +
                     "id INTEGER PRIMARY KEY AUTOINCREMENT, account_no TEXT NOT NULL, type TEXT NOT NULL, " +
                     "amount REAL NOT NULL CHECK(amount > 0), note TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, " +
@@ -92,6 +92,10 @@ public final class Database {
             try (Statement check = connection.createStatement()) {
                 try { check.executeQuery("SELECT email FROM accounts LIMIT 0").close(); }
                 catch (SQLException missing) { check.execute(useTiDb() ? "ALTER TABLE accounts ADD COLUMN email VARCHAR(254)" : "ALTER TABLE accounts ADD COLUMN email TEXT"); }
+            }
+            try (Statement check = connection.createStatement()) {
+                try { check.executeQuery("SELECT account_status FROM accounts LIMIT 0").close(); }
+                catch (SQLException missing) { check.execute(useTiDb() ? "ALTER TABLE accounts ADD COLUMN account_status VARCHAR(16) NOT NULL DEFAULT 'ACTIVE'" : "ALTER TABLE accounts ADD COLUMN account_status TEXT NOT NULL DEFAULT 'ACTIVE'"); }
             }
             ensureEmailIndex(connection);
         } catch (SQLException e) {
