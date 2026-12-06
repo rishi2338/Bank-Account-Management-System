@@ -3,25 +3,75 @@ package com.rishi.bank;
 import java.sql.*;
 
 public final class Database {
-    private static final String URL = "jdbc:sqlite:bank.db";
     private Database() {}
 
+    private static boolean useTiDb() {
+        return System.getenv("TIDB_HOST") != null && !System.getenv("TIDB_HOST").isBlank();
+    }
+
+    private static String jdbcUrl() {
+        String direct = System.getenv("DB_URL");
+        if (direct != null && !direct.isBlank()) return direct;
+        if (!useTiDb()) return "jdbc:sqlite:bank.db";
+        String host = required("TIDB_HOST");
+        String port = env("TIDB_PORT", "4000");
+        String database = required("TIDB_DATABASE");
+        return "jdbc:mysql://" + host + ":" + port + "/" + database
+                + "?sslMode=VERIFY_IDENTITY&connectionTimeZone=UTC&characterEncoding=UTF-8";
+    }
+
+    private static String env(String key, String fallback) {
+        String value = System.getenv(key);
+        return value == null || value.isBlank() ? fallback : value;
+    }
+
+    private static String required(String key) {
+        String value = System.getenv(key);
+        if (value == null || value.isBlank()) throw new IllegalStateException("Missing environment variable: " + key);
+        return value;
+    }
+
     public static Connection connect() throws SQLException {
-        Connection c = DriverManager.getConnection(URL);
-        try (Statement s = c.createStatement()) { s.execute("PRAGMA foreign_keys = ON"); }
-        return c;
+        String url = jdbcUrl();
+        Connection connection;
+        if (url.startsWith("jdbc:sqlite:")) {
+            connection = DriverManager.getConnection(url);
+            try (Statement statement = connection.createStatement()) {
+                statement.execute("PRAGMA foreign_keys = ON");
+            }
+            return connection;
+        }
+        String user = required("TIDB_USER");
+        String password = required("TIDB_PASSWORD");
+        return DriverManager.getConnection(url, user, password);
     }
 
     public static void initialize() {
-        String accounts = "CREATE TABLE IF NOT EXISTS accounts (" +
-                "account_no TEXT PRIMARY KEY, holder_name TEXT NOT NULL, pin_hash TEXT NOT NULL, " +
-                "balance REAL NOT NULL DEFAULT 0 CHECK(balance >= 0), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)";
-        String transactions = "CREATE TABLE IF NOT EXISTS transactions (" +
-                "id INTEGER PRIMARY KEY AUTOINCREMENT, account_no TEXT NOT NULL, type TEXT NOT NULL, " +
-                "amount REAL NOT NULL CHECK(amount > 0), note TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, " +
-                "FOREIGN KEY(account_no) REFERENCES accounts(account_no))";
-        try (Connection c = connect(); Statement s = c.createStatement()) {
-            s.execute(accounts); s.execute(transactions);
+        String accounts;
+        String transactions;
+        if (useTiDb()) {
+            accounts = "CREATE TABLE IF NOT EXISTS accounts (" +
+                    "account_no VARCHAR(15) PRIMARY KEY, holder_name VARCHAR(120) NOT NULL, " +
+                    "pin_hash VARCHAR(255) NOT NULL, balance DECIMAL(15,2) NOT NULL DEFAULT 0, " +
+                    "created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)";
+            transactions = "CREATE TABLE IF NOT EXISTS transactions (" +
+                    "id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, account_no VARCHAR(15) NOT NULL, " +
+                    "type VARCHAR(20) NOT NULL, amount DECIMAL(15,2) NOT NULL, note VARCHAR(255), " +
+                    "created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, " +
+                    "INDEX idx_transactions_account_date(account_no, created_at), " +
+                    "CONSTRAINT fk_transactions_account FOREIGN KEY(account_no) REFERENCES accounts(account_no))";
+        } else {
+            accounts = "CREATE TABLE IF NOT EXISTS accounts (" +
+                    "account_no TEXT PRIMARY KEY, holder_name TEXT NOT NULL, pin_hash TEXT NOT NULL, " +
+                    "balance REAL NOT NULL DEFAULT 0 CHECK(balance >= 0), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)";
+            transactions = "CREATE TABLE IF NOT EXISTS transactions (" +
+                    "id INTEGER PRIMARY KEY AUTOINCREMENT, account_no TEXT NOT NULL, type TEXT NOT NULL, " +
+                    "amount REAL NOT NULL CHECK(amount > 0), note TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, " +
+                    "FOREIGN KEY(account_no) REFERENCES accounts(account_no))";
+        }
+        try (Connection connection = connect(); Statement statement = connection.createStatement()) {
+            statement.execute(accounts);
+            statement.execute(transactions);
         } catch (SQLException e) {
             throw new IllegalStateException("Could not initialize database: " + e.getMessage(), e);
         }
