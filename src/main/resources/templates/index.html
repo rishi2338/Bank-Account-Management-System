@@ -11,7 +11,7 @@
   <section class="panel auth-panel">
     <p class="eyebrow">ACCOUNT ACCESS</p><h2>Welcome back</h2><p class="muted">Sign in to continue to your account.</p>
     <div class="alert success" th:if="${success}" th:text="${success}"></div><div class="alert error" th:if="${error}" th:text="${error}"></div>
-    <form method="post" action="/login" class="stack">
+    <form method="post" th:action="@{/login}" class="stack">
       <label>ACCOUNT NUMBER<input name="accountNumber" inputmode="numeric" autocomplete="username" required maxlength="15" placeholder="Enter account number"></label>
       <label>4-DIGIT PIN<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required placeholder="••••"></label>
       <button class="button primary" type="submit">Sign in <span>→</span></button>
