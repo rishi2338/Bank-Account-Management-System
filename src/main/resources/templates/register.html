@@ -7,7 +7,7 @@
 <form method="post" th:action="@{/register}" class="stack">
 <label>ACCOUNT HOLDER NAME<input name="name" required minlength="2" maxlength="120" autocomplete="name" placeholder="Your full name"></label>
 <label>EMAIL ADDRESS<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@example.com"></label>
-<label>CREATE A 4-DIGIT PIN<input name="pin" type="password" required pattern="[0-9]{4}" maxlength="4" inputmode="numeric" placeholder="••••"></label>
+<label>CREATE PASSWORD<input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></label>
 <label>OPENING DEPOSIT (INR)<input name="openingDeposit" type="number" min="0" step="0.01" value="0" required></label>
 <button class="button primary" type="submit">Create account <span>→</span></button>
-</form><p class="demo-note">This is a project demonstration, not a real bank. Do not enter real personal or financial information.</p></section></main></body></html>
+</form><p class="demo-note">Project demonstration only. Do not enter real personal or financial information.</p></section></main></body></html>
