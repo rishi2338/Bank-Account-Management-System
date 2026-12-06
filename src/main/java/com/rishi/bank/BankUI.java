@@ -181,7 +181,7 @@ public class BankUI extends JFrame {
     }
 
     private void showLogin() {
-        JPanel root = page("Welcome back", "Sign in with your account number and secure PIN.");
+        JPanel root = page("Welcome back", "Sign in with your email address and secure PIN.");
         JPanel wrap = new JPanel(new GridBagLayout());
         wrap.setOpaque(false);
         RoundedPanel form = panel(surface, 22);
@@ -192,7 +192,7 @@ public class BankUI extends JFrame {
         JTextField account = field(22);
         JPasswordField pin = new JPasswordField(22);
         stylePassword(pin);
-        addStackedField(form, "ACCOUNT NUMBER", account);
+        addStackedField(form, "EMAIL ADDRESS", account);
         addStackedField(form, "4-DIGIT PIN", pin);
         JButton signIn = button("Sign in");
         JButton back = quietButton("Back");
@@ -205,7 +205,7 @@ public class BankUI extends JFrame {
         signIn.addActionListener(e -> {
             try {
                 current = service.login(account.getText().trim(), new String(pin.getPassword()));
-                if (current == null) message("The account number or PIN is incorrect.", JOptionPane.ERROR_MESSAGE);
+                if (current == null) message("The email address or PIN is incorrect.", JOptionPane.ERROR_MESSAGE);
                 else showDashboard();
             } catch (Exception ex) { error(ex); }
         });
@@ -223,14 +223,16 @@ public class BankUI extends JFrame {
         RoundedPanel form = panel(surface, 22);
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
         form.setBorder(new EmptyBorder(28, 34, 28, 34));
-        form.setPreferredSize(new Dimension(470, 390));
+        form.setPreferredSize(new Dimension(470, 450));
 
         JTextField name = field(22);
+        JTextField email = field(22);
         JPasswordField pin = new JPasswordField(22);
         stylePassword(pin);
         JTextField opening = field(22);
         opening.setText("0");
         addStackedField(form, "ACCOUNT HOLDER NAME", name);
+        addStackedField(form, "EMAIL ADDRESS", email);
         addStackedField(form, "CREATE 4-DIGIT PIN", pin);
         addStackedField(form, "OPENING DEPOSIT (INR)", opening);
         JButton create = button("Create account");
@@ -243,7 +245,7 @@ public class BankUI extends JFrame {
         form.add(back);
         create.addActionListener(e -> {
             try {
-                BankService.Account a = service.createAccount(name.getText(), new String(pin.getPassword()),
+                BankService.Account a = service.createAccount(name.getText(), email.getText(), new String(pin.getPassword()),
                         Double.parseDouble(opening.getText().trim()));
                 JOptionPane.showMessageDialog(this,
                         "Your account is ready.\n\nAccount number: " + a.number()
