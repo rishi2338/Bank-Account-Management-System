@@ -1,5 +1,6 @@
 package com.rishi.bank;
 
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
@@ -12,12 +13,22 @@ public class BankService {
     public record Account(String number, String holder, double balance) {}
     public record Transaction(String type, double amount, String note, String date) {}
     private final SecureRandom random = new SecureRandom();
+    private final BCryptPasswordEncoder pinEncoder = new BCryptPasswordEncoder();
 
     private String hashPin(String pin) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(pin.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (Exception e) { throw new IllegalStateException(e); }
+        return pinEncoder.encode(pin);
+    }
+
+    private boolean verifyPin(String pin, String storedHash) {
+        if (storedHash != null && storedHash.matches("[0-9a-fA-F]{64}")) {
+            try {
+                String legacy = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                        .digest(pin.getBytes(StandardCharsets.UTF_8)));
+                return MessageDigest.isEqual(legacy.getBytes(StandardCharsets.UTF_8),
+                        storedHash.getBytes(StandardCharsets.UTF_8));
+            } catch (Exception e) { throw new IllegalStateException(e); }
+        }
+        return storedHash != null && pinEncoder.matches(pin, storedHash);
     }
 
     public Account createAccount(String name, String pin, double openingDeposit) throws SQLException {
@@ -49,8 +60,13 @@ public class BankService {
                 "SELECT account_no,holder_name,balance,pin_hash FROM accounts WHERE account_no=?")) {
             p.setString(1, number.trim());
             try (ResultSet r = p.executeQuery()) {
-                if (!r.next() || !MessageDigest.isEqual(r.getString("pin_hash").getBytes(StandardCharsets.UTF_8),
-                        hashPin(pin).getBytes(StandardCharsets.UTF_8))) return null;
+                if (!r.next() || !verifyPin(pin, r.getString("pin_hash"))) return null;
+                String storedHash = r.getString("pin_hash");
+                if (storedHash.matches("[0-9a-fA-F]{64}")) {
+                    try (PreparedStatement update = c.prepareStatement("UPDATE accounts SET pin_hash=? WHERE account_no=?")) {
+                        update.setString(1, hashPin(pin)); update.setString(2, number.trim()); update.executeUpdate();
+                    }
+                }
                 return new Account(r.getString("account_no"), r.getString("holder_name"), r.getDouble("balance"));
             }
         }
