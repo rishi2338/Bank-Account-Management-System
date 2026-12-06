@@ -337,7 +337,7 @@ public class BankWebController {
 
     private boolean isCredit(String type) {
         String value = type == null ? "" : type.toUpperCase(Locale.ROOT);
-        return value.equals("DEPOSIT") || value.equals("ADMIN_CREDIT") || value.equals("TRANSFER_IN");
+        return value.equals("DEPOSIT") || value.equals("ADMIN_CREDIT") || value.equals("TRANSFER_IN") || value.equals("SAVINGS_RELEASE");
     }
 
     @GetMapping(value="/statement.csv", produces="text/csv")
@@ -457,8 +457,8 @@ public class BankWebController {
                 double[] sums = monthly.get(month);
                 if (sums == null) continue;
                 String type = tx.type() == null ? "" : tx.type().toUpperCase(Locale.ROOT);
-                if (type.equals("DEPOSIT") || type.equals("ADMIN_CREDIT") || type.equals("TRANSFER_IN")) sums[0] += tx.amount();
-                else if (type.equals("WITHDRAWAL") || type.equals("ADMIN_DEBIT") || type.equals("TRANSFER_OUT")) sums[1] += tx.amount();
+                if (type.equals("DEPOSIT") || type.equals("ADMIN_CREDIT") || type.equals("TRANSFER_IN") || type.equals("SAVINGS_RELEASE")) sums[0] += tx.amount();
+                else if (type.equals("WITHDRAWAL") || type.equals("ADMIN_DEBIT") || type.equals("TRANSFER_OUT") || type.equals("SAVINGS_ADD")) sums[1] += tx.amount();
             } catch (Exception ignored) { }
         }
         double max = monthly.values().stream().mapToDouble(v -> Math.max(v[0], v[1])).max().orElse(0);
