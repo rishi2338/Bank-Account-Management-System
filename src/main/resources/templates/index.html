@@ -1,22 +1,46 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Account Portal | Account Management</title><link rel="stylesheet" th:href="@{/css/bank.css}"></head>
-<body>
-
-<header class="topbar"><a class="brand" href="/">ACCOUNT<span>PORTAL</span></a><span class="topnote">ACCOUNT MANAGEMENT</span></header>
-<main class="auth-layout">
-<section class="hero-copy"><p class="eyebrow">ACCOUNT PORTAL</p><h1>Your account.<br><em>All in one place.</em></h1><p class="lead">A modern account management experience with a clear overview of balances, activity and account tools.</p></section>
-<section class="panel auth-panel"><p class="eyebrow">SECURE ACCOUNT ACCESS</p><h2>Account sign-in</h2><p class="muted">Sign in using the email address and password registered for this application. Do not reuse passwords from other services.</p>
-<div class="alert success" th:if="${success}" th:text="${success}"></div><div class="alert error" th:if="${error}" th:text="${error}"></div>
-<form method="post" th:action="@{/login}" class="stack">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081321">
+<title>Sign in | Northstar Banking</title>
+<link rel="stylesheet" th:href="@{/css/bank.css}">
+</head>
+<body class="login-page">
+<header class="topbar login-topbar">
+<a class="brand login-brand" href="/">NORTHSTAR<span>PRIVATE BANKING EXPERIENCE</span></a>
+<div class="login-top-right"><span class="secure-indicator"><i></i> ENCRYPTED SESSION</span><a class="toplink" href="/register">Open an account <b>↗</b></a></div>
+</header>
+<main class="login-stage">
+<section class="login-story">
+<div class="story-kicker"><span></span> A MORE CONSIDERED WAY TO BANK</div>
+<h1>Clarity in every<br><em>financial move.</em></h1>
+<p class="story-copy">A thoughtfully designed account experience. Keep your balance, everyday activity and money movement in one calm, secure space.</p>
+<div class="story-visual" aria-hidden="true">
+<div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+<div class="story-glow"></div>
+<div class="visual-card">
+<div class="visual-card-top"><span>NORTHSTAR</span><span>•••• 2048</span></div>
+<div class="visual-chip"></div>
+<div class="visual-card-bottom"><span>ACCOUNT OVERVIEW</span><strong>In control.</strong></div>
+</div>
+<div class="visual-caption"><i></i> YOUR FINANCES, IN FOCUS</div>
+</div>
+<div class="login-trust"><span>01</span> PRIVATE BY DESIGN <span class="trust-divider"></span><span>02</span> BUILT FOR CLARITY</div>
+</section>
+<section class="login-form-wrap">
+<div class="login-form-heading"><p class="eyebrow">WELCOME BACK</p><h2>Sign in to your account</h2><p class="muted">Enter the email and password associated with your account.</p></div>
+<div class="alert success" th:if="${success}" th:text="${success}"></div>
+<div class="alert error" th:if="${error}" th:text="${error}"></div>
+<form method="post" th:action="@{/login}" class="stack login-form">
 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-<label>TEST EMAIL ADDRESS<input name="email" type="email" autocomplete="username" required maxlength="254" placeholder="name@example.com"></label>
-<label>TEST PASSWORD<input name="password" type="password" autocomplete="current-password" required maxlength="72" placeholder="Enter your password"></label>
-<button class="button primary" type="submit">Sign in <span>→</span></button>
+<label>EMAIL ADDRESS<input name="email" type="email" autocomplete="username" required maxlength="254" placeholder="you@example.com"></label>
+<label>PASSWORD<input name="password" type="password" autocomplete="current-password" required maxlength="72" placeholder="Enter your password"></label>
+<button class="button primary login-submit" type="submit">Continue securely <span>→</span></button>
 </form>
-<div class="form-foot">New here? <a href="/register">Create an account</a></div>
-<p class="demo-note">Software project only. It does not provide real banking services or process real funds. Use test information only.</p>
-</section></main>
-<footer class="footer">ACCOUNT PORTAL <span>·</span> ACCOUNT MANAGEMENT</footer>
+<div class="login-create">New to Northstar? <a href="/register">Create an account <span>↗</span></a></div>
+<div class="login-disclaimer"><span>i</span><p><strong>Academic project environment</strong><br>This application is a software demonstration. It does not provide real banking services or process real funds. Use test information only.</p></div>
+</section>
+</main>
+<footer class="login-footer"><span>© NORTHSTAR ACCOUNT PORTAL</span><span>SECURE ACCESS <i></i></span></footer>
 </body></html>
