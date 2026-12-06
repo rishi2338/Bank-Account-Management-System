@@ -1338,3 +1338,20 @@ html[data-theme="dark"] .admin-body .admin-product-block td{color:#d7e1eb!import
 html[data-theme="dark"] .admin-body .button.secondary{background:#263a53!important;color:#e4edf7!important;border-color:#53677e!important}
 @media(max-width:720px){.app-body .sidebar{width:auto!important;padding:15px 16px!important}.app-body .main-content{margin:0!important;padding:25px 16px 55px!important}.app-body .sidebar .brand{padding-bottom:8px!important}.app-body .sidebar .nav{min-height:36px!important;padding:8px 10px!important}.customer-body .balance-card{min-height:160px!important;padding:22px!important}.customer-body .actions-panel,.customer-body .analytics-panel,.customer-body .table-panel{padding:16px!important}.admin-body .admin-metrics{grid-template-columns:1fr 1fr!important}.admin-body .admin-metric:last-child{grid-column:1/-1!important}}
 @media(max-width:420px){.admin-body .admin-metrics{grid-template-columns:1fr!important}.admin-body .admin-metric:last-child{grid-column:auto!important}}
+
+/* Reference typography and icon language */
+html,body,button,input,select,textarea{font-family:"DM Sans",Inter,ui-sans-serif,system-ui,sans-serif!important}
+h1,h2,h3,h4,.brand,.balance,.admin-metric strong,.fact-card strong{font-family:"Manrope","DM Sans",sans-serif!important}
+.app-body .nav{display:flex;align-items:center;gap:13px}
+.app-body .nav-icon{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.94}
+.app-body .nav.active .nav-icon{stroke-width:1.9}
+.app-body .nav:hover .nav-icon{opacity:1}
+.app-body .nav span{line-height:1.2}
+.customer-body .nav-icon{color:#9eb4cc}
+.customer-body .nav.active .nav-icon{color:#d8ecff}
+.admin-body .nav-icon{color:#8798aa}
+.admin-body .nav.active .nav-icon{color:#277bb8}
+html[data-theme="dark"] .admin-body .nav-icon{color:#9eb4cc}
+html[data-theme="dark"] .admin-body .nav.active .nav-icon{color:#d8ecff}
+.customer-body .section-head h2,.admin-body .admin-analytics h2,.admin-body .admin-table-panel h2{font-weight:700;letter-spacing:-.035em}
+.customer-body .page-head h1,.admin-body .page-head h1{font-weight:750;letter-spacing:-.045em}
