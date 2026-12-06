@@ -39,4 +39,4 @@
 <script>
 (()=>{const search=document.getElementById('transactionSearch'),type=document.getElementById('transactionType'),rows=[...document.querySelectorAll('.transaction-entry')],count=document.getElementById('transactionResultCount'),empty=document.getElementById('transactionNoResults');const apply=()=>{const q=search.value.trim().toLowerCase(),t=type.value;let n=0;rows.forEach(row=>{const show=(!q||row.textContent.toLowerCase().includes(q))&&(t==='ALL'||row.dataset.type===t);row.hidden=!show;if(show)n++;});count.textContent=n+' result'+(n===1?'':'s');empty.hidden=n!==0;};search.addEventListener('input',apply);type.addEventListener('change',apply);})();
 </script>
-</body></html>
+<script th:src="@{/js/theme.js}" defer></script></body></html>
