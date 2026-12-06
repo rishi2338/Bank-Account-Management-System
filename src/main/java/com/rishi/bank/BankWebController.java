@@ -7,6 +7,14 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.YearMonth;
@@ -171,8 +179,14 @@ public class BankWebController {
         BankService.Account account = current(session);
         if (account == null) return "redirect:/";
         try {
-            if (deposit) bank.deposit(account.number(), amount); else bank.withdraw(account.number(), amount);
-            flash.addFlashAttribute("success", deposit ? "Deposit completed successfully." : "Withdrawal completed successfully.");
+            if (deposit) {
+                bank.deposit(account.number(), amount);
+                flash.addFlashAttribute("success", "Deposit completed successfully.");
+            } else {
+                long transactionId = bank.withdraw(account.number(), amount);
+                flash.addFlashAttribute("success", "Withdrawal completed. Your receipt is ready to download.");
+                return "redirect:/receipt/" + transactionId;
+            }
         } catch (Exception e) { flash.addFlashAttribute("error", safeMessage(e)); }
         return "redirect:/dashboard";
     }
@@ -219,6 +233,74 @@ public class BankWebController {
             model.addAttribute("receiptNumber", "NS-" + digits.substring(0, Math.min(8, digits.length())) + "-" + tx.id());
             return "receipt";
         } catch (Exception e) { return "redirect:/transactions"; }
+    }
+
+    @GetMapping("/receipt/{id}/pdf")
+    public void downloadReceiptPdf(@PathVariable long id, HttpSession session, HttpServletResponse response) throws IOException {
+        BankService.Account account = current(session);
+        if (account == null) { response.sendError(HttpServletResponse.SC_UNAUTHORIZED); return; }
+        try {
+            BankService.Transaction tx = bank.transaction(account.number(), id);
+            if (tx == null) { response.sendError(HttpServletResponse.SC_NOT_FOUND); return; }
+            double currentBalance = bank.balance(account.number());
+            String digits = tx.date() == null ? "" : tx.date().replaceAll("[^0-9]", "");
+            String receiptNumber = "NS-" + digits.substring(0, Math.min(8, digits.length())) + "-" + tx.id();
+            byte[] pdf;
+            try (PDDocument document = new PDDocument(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                PDPage page = new PDPage(PDRectangle.LETTER);
+                document.addPage(page);
+                try (PDPageContentStream content = new PDPageContentStream(document, page)) {
+                    pdfLine(content, new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD), 22, 58, 735, "NORTHSTAR ACCOUNT PORTAL");
+                    pdfLine(content, new PDType1Font(Standard14Fonts.FontName.HELVETICA), 10, 58, 714, "SIMULATED TRANSACTION RECEIPT");
+                    pdfLine(content, new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD), 16, 58, 670,
+                            tx.type().equalsIgnoreCase("WITHDRAWAL") ? "WITHDRAWAL SUCCESSFUL" : "TRANSACTION CONFIRMATION");
+                    pdfLine(content, new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD), 21, 58, 632,
+                            "INR " + String.format(Locale.US, "%,.2f", tx.amount()));
+                    pdfLine(content, new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD), 11, 58, 580, "RECEIPT DETAILS");
+                    PDType1Font regular = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
+                    float y = 550;
+                    String[][] rows = {
+                        {"Receipt reference", receiptNumber},
+                        {"Transaction ID", String.valueOf(tx.id())},
+                        {"Account holder", account.holder()},
+                        {"Account number", "Ending " + account.number().substring(Math.max(0, account.number().length() - 4))},
+                        {"Transaction type", tx.type()},
+                        {"Date and time", tx.date()},
+                        {"Description", tx.note()},
+                        {"Current balance at generation", "INR " + String.format(Locale.US, "%,.2f", currentBalance)}
+                    };
+                    for (String[] row : rows) {
+                        pdfLine(content, regular, 10, 58, y, row[0]);
+                        pdfLine(content, new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD), 10, 245, y, pdfSafe(row[1]));
+                        y -= 27;
+                    }
+                    pdfLine(content, regular, 9, 58, 260, "This is an academic software simulation, not a bank-issued receipt or proof of real payment.");
+                    pdfLine(content, regular, 9, 58, 244, "Generated electronically. No signature required.");
+                }
+                document.save(output);
+                pdf = output.toByteArray();
+            }
+            response.setContentType("application/pdf");
+            response.setHeader("Content-Disposition", "attachment; filename=Northstar-Withdrawal-Receipt-" + id + ".pdf");
+            response.setHeader("Cache-Control", "no-store");
+            response.setContentLength(pdf.length);
+            response.getOutputStream().write(pdf);
+        } catch (Exception e) {
+            if (!response.isCommitted()) response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Unable to generate receipt PDF.");
+        }
+    }
+
+    private void pdfLine(PDPageContentStream content, PDType1Font font, float size,
+                         float x, float y, String value) throws IOException {
+        content.beginText();
+        content.setFont(font, size);
+        content.newLineAtOffset(x, y);
+        content.showText(pdfSafe(value));
+        content.endText();
+    }
+
+    private String pdfSafe(String value) {
+        return value == null ? "" : value.replaceAll("[^\\x20-\\x7E]", "?");
     }
 
     public record ChartMonth(String label, double credits, double debits, int creditHeight, int debitHeight) {}
