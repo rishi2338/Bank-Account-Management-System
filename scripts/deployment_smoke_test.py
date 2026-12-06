@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """End-to-end smoke test for the containerized demo application."""
 import sys
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -113,6 +114,15 @@ def main():
     transactions = app.get("/transactions")
     assert "Cash deposit" in transactions
     assert "Cash withdrawal" in transactions
+    receipt_match = re.search(r'href="/receipt/(\d+)"', transactions)
+    assert receipt_match, "Transaction history did not expose a receipt link"
+    receipt = app.get("/receipt/" + receipt_match.group(1))
+    assert "Withdrawal successful" in receipt
+    assert "Print / Save PDF" in receipt
+    statement = app.get("/statement.csv")
+    assert "Transaction ID,Date,Type,Description,Amount (INR)" in statement
+    assert "WITHDRAWAL" in statement
+    assert "cashflowChart" in dashboard
 
     # End the customer session, then verify the separate admin login and page.
     app.post_form("/logout", {}, "/dashboard")
@@ -128,7 +138,8 @@ def main():
     assert "smoke-test@example.test" in admin_page
 
     print("PASS: container boot, health, login, registration, dashboard, currency rendering,")
-    print("      deposit, withdrawal, transaction history, and updated admin page.")
+    print("      deposit, withdrawal, cashflow chart, printable slips, CSV statements,")
+    print("      and updated admin analytics.")
 
 
 if __name__ == "__main__":
