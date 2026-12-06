@@ -22,6 +22,7 @@ jobs:
           docker run -d --name northstar-preflight \
             -p 10000:10000 \
             -e PORT=10000 \
+            -e SERVER_SERVLET_SESSION_COOKIE_SECURE=false \
             -e DB_URL=jdbc:sqlite:/tmp/northstar-preflight.db \
             -e ADMIN_EMAIL=admin@example.test \
             -e ADMIN_PASSWORD=SmokeAdmin-Only-2026 \
