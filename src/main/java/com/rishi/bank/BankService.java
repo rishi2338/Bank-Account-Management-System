@@ -177,7 +177,7 @@ public class BankService {
             c.commit();
         }
     }
-    public void withdraw(String number, double amount) throws SQLException {
+    public long withdraw(String number, double amount) throws SQLException {
         validateAmount(amount);
         try (Connection c = Database.connect()) {
             c.setAutoCommit(false);
@@ -185,16 +185,26 @@ public class BankService {
                 p.setDouble(1, amount); p.setString(2, number); p.setDouble(3, amount);
                 if (p.executeUpdate() != 1) throw new IllegalArgumentException("Insufficient balance or account not found.");
             }
-            addTransaction(c, number, "WITHDRAWAL", amount, "Cash withdrawal"); c.commit();
+            long transactionId = addTransaction(c, number, "WITHDRAWAL", amount, "Cash withdrawal");
+            c.commit();
+            return transactionId;
         }
     }
     private void validateAmount(double amount) {
         if (!Double.isFinite(amount) || amount <= 0) throw new IllegalArgumentException("Amount must be greater than zero.");
     }
-    private void addTransaction(Connection c, String number, String type, double amount, String note) throws SQLException {
-        try (PreparedStatement p = c.prepareStatement("INSERT INTO transactions(account_no,type,amount,note) VALUES(?,?,?,?)")) {
+    private long addTransaction(Connection c, String number, String type, double amount, String note) throws SQLException {
+        try (PreparedStatement p = c.prepareStatement("INSERT INTO transactions(account_no,type,amount,note) VALUES(?,?,?,?)", Statement.RETURN_GENERATED_KEYS)) {
             p.setString(1, number); p.setString(2, type); p.setDouble(3, amount); p.setString(4, note); p.executeUpdate();
+            try (ResultSet keys = p.getGeneratedKeys()) {
+                if (keys.next()) return keys.getLong(1);
+            }
         }
+        try (PreparedStatement p = c.prepareStatement("SELECT MAX(id) FROM transactions WHERE account_no=?")) {
+            p.setString(1, number);
+            try (ResultSet r = p.executeQuery()) { if (r.next()) return r.getLong(1); }
+        }
+        throw new SQLException("Transaction was saved but its receipt reference could not be retrieved.");
     }
     public Transaction transaction(String accountNumber, long transactionId) throws SQLException {
         try (Connection c=Database.connect(); PreparedStatement p=c.prepareStatement(
