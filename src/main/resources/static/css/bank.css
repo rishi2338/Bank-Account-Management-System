@@ -573,3 +573,15 @@ body.admin-body{
 .feature-form button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:900px){.schedule-form{grid-template-columns:1fr 1fr}}
 @media(max-width:650px){.feature-form,.schedule-form{grid-template-columns:1fr}.feature-panel{padding:18px}}
+
+/* Private friends directory */
+.friends-panel{margin-top:18px}
+.friends-form{grid-template-columns:1fr 1.2fr auto}
+.friends-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.friend-card{display:flex;align-items:center;gap:12px;min-width:0;padding:14px;background:#091728;border:1px solid #a9bfd81f;border-radius:4px}
+.friend-avatar{display:grid;place-items:center;flex:0 0 38px;height:38px;border:1px solid #a9bfd85c;border-radius:50%;color:#d7e2ef;font-family:Georgia,serif;font-size:16px}
+.friend-details{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.friend-details strong{font-size:12px;color:#e7eef7;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.friend-details small{font-size:10px;color:#91a5bd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){.friends-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.friends-form{grid-template-columns:1fr}}
