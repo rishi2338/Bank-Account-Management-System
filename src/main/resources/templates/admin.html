@@ -24,7 +24,20 @@
 <article class="admin-metric"><span>LEDGER ENTRIES</span><strong th:text="${transactionCount}">0</strong><small>All recorded simulated activity</small></article>
 <article class="admin-metric"><span>AGGREGATE BALANCE</span><strong th:text="${'₹' + #numbers.formatDecimal(totalBalances, 1, 'COMMA', 2, 'POINT')}">₹0.00</strong><small>Combined simulated balances</small></article>
 </section>
-<section class="admin-analytics panel"><div class="section-head"><div><h2>Account portfolio</h2><p class="muted">Active versus suspended customer accounts</p></div></div><div class="admin-chart-wrap"><canvas id="accountStatusChart" aria-label="Account status distribution"></canvas></div></section>
+<section class="admin-analytics panel portfolio-panel">
+<div class="section-head"><div><p class="eyebrow admin-eyebrow">PORTFOLIO COMPOSITION</p><h2>Account portfolio</h2><p class="muted">A live view of customer access across the Northstar platform.</p></div><span class="portfolio-live"><i></i> LIVE COUNTS</span></div>
+<div class="portfolio-layout">
+<div class="portfolio-ring" role="img" aria-label="Account status distribution" th:style="|--active-share:${accountCount > 0 ? (activeCount * 100.0 / accountCount) : 0}%|">
+<div class="portfolio-ring-center"><span>ACCOUNTS</span><strong th:text="${accountCount}">0</strong><small>TOTAL PROFILES</small></div>
+</div>
+<div class="portfolio-breakdown">
+<div class="portfolio-summary"><span>ACTIVE SHARE</span><strong th:text="${accountCount > 0 ? #numbers.formatDecimal(activeCount * 100.0 / accountCount, 1, 1) + '%' : '0%'}">0%</strong></div>
+<div class="portfolio-row"><span class="portfolio-dot active-dot"></span><div class="portfolio-label"><strong>Active accounts</strong><small>Eligible to sign in</small></div><strong class="portfolio-value" th:text="${activeCount}">0</strong></div>
+<div class="portfolio-track"><span class="portfolio-active-track" th:style="|width:${accountCount > 0 ? (activeCount * 100.0 / accountCount) : 0}%|"></span></div>
+<div class="portfolio-row"><span class="portfolio-dot suspended-dot"></span><div class="portfolio-label"><strong>Suspended accounts</strong><small>Access currently restricted</small></div><strong class="portfolio-value" th:text="${suspendedCount}">0</strong></div>
+<div class="portfolio-track"><span class="portfolio-suspended-track" th:style="|width:${accountCount > 0 ? (suspendedCount * 100.0 / accountCount) : 0}%|"></span></div>
+<p class="portfolio-note">Distribution updates whenever an account status is changed.</p>
+</div></div></section>
 <section id="customers" class="panel table-panel admin-table-panel admin-section">
 <div class="section-head"><div><h2>Customer account management</h2><p class="muted">Search profiles, control sign-in access and record ledger adjustments.</p></div><span class="admin-count" th:text="${accounts == null ? 0 : accounts.size()} + ' ACCOUNTS'">0 ACCOUNTS</span></div>
 <div class="admin-tools"><input id="accountSearch" type="search" placeholder="Search name, email or account number…" aria-label="Search customer accounts"><span class="muted">Account status changes take effect at next sign-in.</span></div>
@@ -58,8 +71,5 @@
 <script>
 (()=>{const search=document.getElementById('accountSearch');const rows=[...document.querySelectorAll('#accountsTable .account-row')];if(!search)return;search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();rows.forEach(row=>{const next=row.nextElementSibling;const show=row.textContent.toLowerCase().includes(q);row.hidden=!show;if(next)next.hidden=!show;});});})();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-(()=>{const el=document.getElementById('accountStatusChart');if(!el||!window.Chart)return;const d=document.querySelector('[data-active-count]');new Chart(el,{type:'doughnut',data:{labels:['Active','Suspended'],datasets:[{data:[Number(d?.dataset.activeCount||0),Number(d?.dataset.suspendedCount||0)],backgroundColor:['#63cdb0','#e59b88'],borderWidth:0,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'72%',plugins:{legend:{position:'bottom',labels:{color:'#b9c8d9',padding:20}}}}});})();
-</script>
+<!-- Portfolio visual is rendered from server-side account counts; no external chart library required. -->
 </body></html>
