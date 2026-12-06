@@ -410,11 +410,14 @@ public class BankService {
         validateAmount(limit);
         String key=category==null?"":category.trim().toUpperCase(java.util.Locale.ROOT);
         if(!List.of("WITHDRAWALS","TRANSFERS","OTHER").contains(key))throw new IllegalArgumentException("Choose a valid budget category.");
-        String sql=Database.connect().getMetaData().getDatabaseProductName().toLowerCase(java.util.Locale.ROOT).contains("sqlite")
-                ? "INSERT INTO monthly_budgets(owner_account,category,monthly_limit) VALUES(?,?,?) ON CONFLICT(owner_account,category) DO UPDATE SET monthly_limit=excluded.monthly_limit"
-                : "INSERT INTO monthly_budgets(owner_account,category,monthly_limit) VALUES(?,?,?) ON DUPLICATE KEY UPDATE monthly_limit=VALUES(monthly_limit)";
-        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement(sql)) {
-            p.setString(1,owner);p.setString(2,key);p.setDouble(3,limit);p.executeUpdate();
+        try(Connection c=Database.connect()) {
+            boolean sqlite=c.getMetaData().getDatabaseProductName().toLowerCase(java.util.Locale.ROOT).contains("sqlite");
+            String sql=sqlite
+                    ? "INSERT INTO monthly_budgets(owner_account,category,monthly_limit) VALUES(?,?,?) ON CONFLICT(owner_account,category) DO UPDATE SET monthly_limit=excluded.monthly_limit"
+                    : "INSERT INTO monthly_budgets(owner_account,category,monthly_limit) VALUES(?,?,?) ON DUPLICATE KEY UPDATE monthly_limit=VALUES(monthly_limit)";
+            try(PreparedStatement p=c.prepareStatement(sql)) {
+                p.setString(1,owner);p.setString(2,key);p.setDouble(3,limit);p.executeUpdate();
+            }
         }
     }
     public List<Budget> monthlyBudgets(String owner)throws SQLException {
