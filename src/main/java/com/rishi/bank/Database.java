@@ -97,6 +97,14 @@ public final class Database {
                 try { check.executeQuery("SELECT account_status FROM accounts LIMIT 0").close(); }
                 catch (SQLException missing) { check.execute(useTiDb() ? "ALTER TABLE accounts ADD COLUMN account_status VARCHAR(16) NOT NULL DEFAULT 'ACTIVE'" : "ALTER TABLE accounts ADD COLUMN account_status TEXT NOT NULL DEFAULT 'ACTIVE'"); }
             }
+            String beneficiaries = useTiDb()
+                    ? "CREATE TABLE IF NOT EXISTS beneficiaries (id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, owner_account VARCHAR(15) NOT NULL, nickname VARCHAR(80) NOT NULL, recipient_account VARCHAR(15) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY uq_beneficiary_owner_recipient(owner_account,recipient_account), CONSTRAINT fk_beneficiary_owner FOREIGN KEY(owner_account) REFERENCES accounts(account_no), CONSTRAINT fk_beneficiary_recipient FOREIGN KEY(recipient_account) REFERENCES accounts(account_no))"
+                    : "CREATE TABLE IF NOT EXISTS beneficiaries (id INTEGER PRIMARY KEY AUTOINCREMENT, owner_account TEXT NOT NULL, nickname TEXT NOT NULL, recipient_account TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(owner_account,recipient_account), FOREIGN KEY(owner_account) REFERENCES accounts(account_no), FOREIGN KEY(recipient_account) REFERENCES accounts(account_no))";
+            String schedules = useTiDb()
+                    ? "CREATE TABLE IF NOT EXISTS scheduled_transfers (id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, owner_account VARCHAR(15) NOT NULL, beneficiary_id BIGINT NOT NULL, amount DECIMAL(15,2) NOT NULL, scheduled_date DATE NOT NULL, note VARCHAR(160), status VARCHAR(16) NOT NULL DEFAULT 'PENDING', created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_scheduled_status_date(status,scheduled_date), CONSTRAINT fk_schedule_owner FOREIGN KEY(owner_account) REFERENCES accounts(account_no), CONSTRAINT fk_schedule_beneficiary FOREIGN KEY(beneficiary_id) REFERENCES beneficiaries(id))"
+                    : "CREATE TABLE IF NOT EXISTS scheduled_transfers (id INTEGER PRIMARY KEY AUTOINCREMENT, owner_account TEXT NOT NULL, beneficiary_id INTEGER NOT NULL, amount REAL NOT NULL CHECK(amount > 0), scheduled_date TEXT NOT NULL, note TEXT, status TEXT NOT NULL DEFAULT 'PENDING', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(owner_account) REFERENCES accounts(account_no), FOREIGN KEY(beneficiary_id) REFERENCES beneficiaries(id))";
+            statement.execute(beneficiaries);
+            statement.execute(schedules);
             ensureEmailIndex(connection);
         } catch (SQLException e) {
             throw new IllegalStateException("Could not initialize database: " + e.getMessage(), e);
