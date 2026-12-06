@@ -153,6 +153,30 @@ public class BankService {
             addTransaction(c, number, "DEPOSIT", amount, "Cash deposit"); c.commit();
         }
     }
+    public void transfer(String sender, String recipient, double amount) throws SQLException {
+        validateAmount(amount);
+        if (sender == null || recipient == null || sender.equals(recipient)) throw new IllegalArgumentException("Choose a different recipient account.");
+        try (Connection c=Database.connect()) {
+            c.setAutoCommit(false);
+            try (PreparedStatement check=c.prepareStatement("SELECT account_status FROM accounts WHERE account_no=?")) {
+                check.setString(1,recipient);
+                try(ResultSet r=check.executeQuery()) {
+                    if(!r.next() || !"ACTIVE".equalsIgnoreCase(r.getString(1))) throw new IllegalArgumentException("Recipient account is unavailable.");
+                }
+            }
+            try (PreparedStatement debit=c.prepareStatement("UPDATE accounts SET balance=balance-? WHERE account_no=? AND account_status='ACTIVE' AND balance>=?")) {
+                debit.setDouble(1,amount); debit.setString(2,sender); debit.setDouble(3,amount);
+                if(debit.executeUpdate()!=1) throw new IllegalArgumentException("Insufficient balance or account unavailable.");
+            }
+            try (PreparedStatement credit=c.prepareStatement("UPDATE accounts SET balance=balance+? WHERE account_no=? AND account_status='ACTIVE'")) {
+                credit.setDouble(1,amount); credit.setString(2,recipient);
+                if(credit.executeUpdate()!=1) throw new IllegalArgumentException("Recipient account is unavailable.");
+            }
+            addTransaction(c,sender,"TRANSFER_OUT",amount,"Transfer to account •••• "+recipient.substring(Math.max(0,recipient.length()-4)));
+            addTransaction(c,recipient,"TRANSFER_IN",amount,"Transfer from account •••• "+sender.substring(Math.max(0,sender.length()-4)));
+            c.commit();
+        }
+    }
     public void withdraw(String number, double amount) throws SQLException {
         validateAmount(amount);
         try (Connection c = Database.connect()) {
