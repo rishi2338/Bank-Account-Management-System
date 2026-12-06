@@ -1,24 +1,20 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Northstar Bank | Digital Banking</title><link rel="stylesheet" th:href="@{/css/bank.css}">
-</head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Northstar Bank | Digital Banking</title><link rel="stylesheet" th:href="@{/css/bank.css}"></head>
 <body>
 <header class="topbar"><a class="brand" href="/">NORTHSTAR<span>BANK</span></a><span class="topnote">DIGITAL BANKING</span></header>
 <main class="auth-layout">
-  <section class="hero-copy"><p class="eyebrow">BANKING, REIMAGINED</p><h1>Your money.<br><em>Moving forward.</em></h1><p class="lead">A clearer view of your finances, with everyday banking tools in one secure place.</p><div class="trust-line"><span></span> Secure account access · Simple everyday banking</div></section>
-  <section class="panel auth-panel">
-    <p class="eyebrow">ACCOUNT ACCESS</p><h2>Welcome back</h2><p class="muted">Sign in to continue to your account.</p>
-    <div class="alert success" th:if="${success}" th:text="${success}"></div><div class="alert error" th:if="${error}" th:text="${error}"></div>
-    <form method="post" th:action="@{/login}" class="stack">
-      <label>EMAIL ADDRESS<input name="email" type="email" autocomplete="username" required maxlength="254" placeholder="name@example.com"></label>
-      <label>4-DIGIT PIN<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required placeholder="••••"></label>
-      <button class="button primary" type="submit">Sign in <span>→</span></button>
-    </form>
-    <div class="form-foot">New to Northstar? <a href="/register">Open an account</a></div>
-    <p class="demo-note">Demo banking application. Do not use real financial credentials or funds.</p>
-  </section>
-</main>
+<section class="hero-copy"><p class="eyebrow">BANKING, REIMAGINED</p><h1>Your money.<br><em>Moving forward.</em></h1><p class="lead">A clearer view of your finances, with everyday banking tools in one secure place.</p><div class="trust-line"><span></span> Secure account access · Simple everyday banking</div></section>
+<section class="panel auth-panel"><p class="eyebrow">ACCOUNT ACCESS</p><h2>Welcome back</h2><p class="muted">Sign in with your registered email address.</p>
+<div class="alert success" th:if="${success}" th:text="${success}"></div><div class="alert error" th:if="${error}" th:text="${error}"></div>
+<form method="post" th:action="@{/login}" class="stack">
+<label>EMAIL ADDRESS<input name="email" type="email" autocomplete="username" required maxlength="254" placeholder="name@example.com"></label>
+<label>PASSWORD<input name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="72" placeholder="Enter your password"></label>
+<button class="button primary" type="submit">Sign in <span>→</span></button>
+</form>
+<div class="form-foot">New to Northstar? <a href="/register">Open an account</a></div>
+<p class="demo-note">Demo banking application. Do not use real financial credentials or funds.</p>
+</section></main>
 <footer class="footer">NORTHSTAR BANK <span>·</span> SIMPLE, SECURE, PERSONAL</footer>
 </body></html>
