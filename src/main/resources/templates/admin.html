@@ -1,18 +1,60 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administration | Account Portal</title><link rel="stylesheet" th:href="@{/css/bank.css}"></head>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administration | Northstar Account Portal</title><link rel="stylesheet" th:href="@{/css/bank.css}">
+</head>
 <body class="app-body admin-body">
-
-<aside class="sidebar admin-sidebar"><a class="brand" href="/admin">NORTHSTAR<span>PROJECT ADMIN</span></a><p class="side-label">CONTROL CENTER</p><a class="nav active" href="/admin">▦ <span>Overview</span></a><div class="side-bottom"><div class="profile"><div class="avatar admin-avatar">A</div><div><strong>Administrator</strong><small th:text="${adminEmail}">admin@example.com</small></div></div><form method="post" th:action="@{/admin/logout}">
-<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="nav logout" type="submit">↪ <span>Sign out</span></button></form></div></aside>
-<main class="main-content admin-content"><header class="page-head"><div><p class="eyebrow admin-eyebrow">ACCOUNT PORTAL · ADMINISTRATION</p><h1>System overview</h1><p class="muted">Review fictional test profiles and simulated activity.</p></div><div class="admin-status"><i></i> ADMIN SESSION</div></header>
-<div class="alert error" th:if="${adminError}" th:text="${adminError}"></div>
-<section class="admin-metrics">
-<article class="admin-metric"><span>TEST PROFILES</span><strong th:text="${accountCount}">0</strong><small>Registered accounts</small></article>
-<article class="admin-metric"><span>SIMULATED ENTRIES</span><strong th:text="${transactionCount}">0</strong><small>All account activity</small></article>
-<article class="admin-metric"><span>AGGREGATE BALANCES</span><strong th:text="${'₹' + #numbers.formatDecimal(totalBalances, 1, 'COMMA', 2, 'POINT')}">₹0.00</strong><small>Combined account balances</small></article>
+<aside class="sidebar admin-sidebar">
+<a class="brand" href="/admin">NORTHSTAR<span>ADMINISTRATION</span></a>
+<p class="side-label">MANAGEMENT</p>
+<a class="nav active" href="#overview">▦ <span>Overview</span></a>
+<a class="nav" href="#customers">♙ <span>Customer accounts</span></a>
+<a class="nav" href="#ledger">▤ <span>Transaction ledger</span></a>
+<div class="side-bottom"><div class="profile"><div class="avatar admin-avatar">A</div><div><strong>Administrator</strong><small th:text="${adminEmail}">admin@example.com</small></div></div>
+<form method="post" th:action="@{/admin/logout}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="nav logout" type="submit">↪ <span>Sign out</span></button></form></div>
+</aside>
+<main class="main-content admin-content">
+<header class="page-head"><div><p class="eyebrow admin-eyebrow">NORTHSTAR · CONTROL CENTRE</p><h1>Administration</h1><p class="muted">Monitor accounts, review the ledger and manage account access.</p></div><div class="admin-status"><i></i> SECURE ADMIN SESSION</div></header>
+<div class="alert success" th:if="${success}" th:text="${success}"></div><div class="alert error" th:if="${error}" th:text="${error}"></div><div class="alert error" th:if="${adminError}" th:text="${adminError}"></div>
+<section id="overview" class="admin-metrics">
+<article class="admin-metric"><span>TOTAL CUSTOMER ACCOUNTS</span><strong th:text="${accountCount}">0</strong><small>All registered profiles</small></article>
+<article class="admin-metric"><span>ACTIVE ACCOUNTS</span><strong th:text="${activeCount}">0</strong><small>Currently allowed to sign in</small></article>
+<article class="admin-metric"><span>SUSPENDED ACCOUNTS</span><strong th:text="${suspendedCount}">0</strong><small>Access temporarily restricted</small></article>
+<article class="admin-metric"><span>LEDGER ENTRIES</span><strong th:text="${transactionCount}">0</strong><small>All recorded simulated activity</small></article>
+<article class="admin-metric"><span>AGGREGATE BALANCE</span><strong th:text="${'₹' + #numbers.formatDecimal(totalBalances, 1, 'COMMA', 2, 'POINT')}">₹0.00</strong><small>Combined simulated balances</small></article>
 </section>
-<section class="panel table-panel admin-table-panel"><div class="section-head"><div><h2>Test profiles</h2><p class="muted">Account directory · read-only overview</p></div><span class="admin-count" th:text="${accounts == null ? 0 : accounts.size()} + ' ACCOUNTS'">0 ACCOUNTS</span></div>
+<section id="customers" class="panel table-panel admin-table-panel admin-section">
+<div class="section-head"><div><h2>Customer account management</h2><p class="muted">Search profiles, control sign-in access and record ledger adjustments.</p></div><span class="admin-count" th:text="${accounts == null ? 0 : accounts.size()} + ' ACCOUNTS'">0 ACCOUNTS</span></div>
+<div class="admin-tools"><input id="accountSearch" type="search" placeholder="Search name, email or account number…" aria-label="Search customer accounts"><span class="muted">Account status changes take effect at next sign-in.</span></div>
 <div class="empty" th:if="${accounts == null or #lists.isEmpty(accounts)}">No customer accounts are available.</div>
-<div class="table-wrap" th:if="${accounts != null and !#lists.isEmpty(accounts)}"><table><thead><tr><th>ACCOUNT</th><th>CUSTOMER</th><th>EMAIL</th><th>CREATED</th><th class="right">BALANCE</th></tr></thead><tbody><tr th:each="account : ${accounts}"><td class="admin-account" th:text="${'•••• ' + #strings.substring(account.number(),#strings.length(account.number())-4)}">•••• 0000</td><td th:text="${account.holder()}">Customer</td><td th:text="${account.email()}">email</td><td th:text="${account.createdAt()}">Date</td><td class="right" th:text="${'₹' + #numbers.formatDecimal(account.balance(), 1, 'COMMA', 2, 'POINT')}">₹0.00</td></tr></tbody></table></div></section>
-<p class="demo-warning">Software project only · Account data is not connected to real financial services.</p></main></body></html>
+<div class="table-wrap" th:if="${accounts != null and !#lists.isEmpty(accounts)}">
+<table id="accountsTable"><thead><tr><th>ACCOUNT</th><th>CUSTOMER</th><th>EMAIL</th><th>STATUS</th><th>CREATED</th><th class="right">BALANCE</th><th>ACCESS</th></tr></thead>
+<tbody><tr th:each="account : ${accounts}" class="account-row">
+<td class="admin-account" th:text="${account.number()}">0000000000</td>
+<td th:text="${account.holder()}">Customer</td><td th:text="${account.email()}">email</td>
+<td><span class="status-pill" th:classappend="${account.status() == 'ACTIVE' ? ' is-active' : ' is-suspended'}" th:text="${account.status()}">ACTIVE</span></td>
+<td th:text="${account.createdAt()}">Date</td><td class="right" th:text="${'₹' + #numbers.formatDecimal(account.balance(), 1, 'COMMA', 2, 'POINT')}">₹0.00</td>
+<td><form method="post" th:action="@{/admin/account/status}" class="admin-inline-form"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="accountNumber" th:value="${account.number()}"><input type="hidden" name="status" th:value="${account.status() == 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'}"><button class="button tiny" th:classappend="${account.status() == 'ACTIVE' ? ' danger-button' : ' restore-button'}" type="submit" th:text="${account.status() == 'ACTIVE' ? 'Suspend' : 'Reactivate'}">Suspend</button></form></td>
+</tr>
+<tr th:each="account : ${accounts}" class="adjust-row"><td colspan="7"><form method="post" th:action="@{/admin/account/adjust}" class="adjust-form">
+<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="accountNumber" th:value="${account.number()}">
+<strong>Ledger adjustment · <span th:text="${account.holder()}">Customer</span></strong>
+<select name="direction" aria-label="Adjustment type"><option value="CREDIT">Credit</option><option value="DEBIT">Debit</option></select>
+<input name="amount" type="number" min="0.01" step="0.01" required placeholder="Amount ₹" aria-label="Adjustment amount">
+<input name="reason" type="text" minlength="5" maxlength="180" required placeholder="Reason (required for audit)" aria-label="Adjustment reason">
+<button class="button tiny" type="submit">Record adjustment</button></form></td></tr>
+</tbody></table></div>
+</section>
+<section id="ledger" class="panel table-panel admin-table-panel admin-section">
+<div class="section-head"><div><h2>Recent transaction ledger</h2><p class="muted">Latest 25 entries across all customer accounts.</p></div><span class="admin-count">AUDIT VIEW</span></div>
+<div class="empty" th:if="${recentTransactions == null or #lists.isEmpty(recentTransactions)}">No ledger activity recorded yet.</div>
+<div class="table-wrap" th:if="${recentTransactions != null and !#lists.isEmpty(recentTransactions)}"><table><thead><tr><th>DATE</th><th>ACCOUNT</th><th>CUSTOMER</th><th>TYPE</th><th>DESCRIPTION</th><th class="right">AMOUNT</th></tr></thead><tbody>
+<tr th:each="tx : ${recentTransactions}"><td th:text="${tx.date()}">Date</td><td class="admin-account" th:text="${'•••• ' + #strings.substring(tx.accountNumber(), #strings.length(tx.accountNumber()) - 4)}">•••• 0000</td><td th:text="${tx.holder()}">Customer</td><td th:text="${tx.type()}">DEPOSIT</td><td th:text="${tx.note()}">Note</td><td class="right" th:text="${'₹' + #numbers.formatDecimal(tx.amount(), 1, 'COMMA', 2, 'POINT')}">₹0.00</td></tr>
+</tbody></table></div></section>
+<p class="demo-warning">Administrative controls apply only to simulated project accounts. This application is not a bank and does not process real funds.</p>
+</main>
+<script>
+(()=>{const search=document.getElementById('accountSearch');const rows=[...document.querySelectorAll('#accountsTable .account-row')];if(!search)return;search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();rows.forEach(row=>{const next=row.nextElementSibling;const show=row.textContent.toLowerCase().includes(q);row.hidden=!show;if(next)next.hidden=!show;});});})();
+</script>
+</body></html>
