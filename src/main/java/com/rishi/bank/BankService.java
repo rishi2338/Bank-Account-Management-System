@@ -6,43 +6,43 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.sql.*;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.List;
 
 public class BankService {
     public record Account(String number, String holder, double balance) {}
     public record Transaction(String type, double amount, String note, String date) {}
+    public record AccountSummary(String number, String holder, String email, double balance, String createdAt) {}
     private final SecureRandom random = new SecureRandom();
-    private final BCryptPasswordEncoder pinEncoder = new BCryptPasswordEncoder();
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    private String hashPin(String pin) {
-        return pinEncoder.encode(pin);
-    }
+    private String hashPassword(String password) { return passwordEncoder.encode(password); }
 
-    private boolean verifyPin(String pin, String storedHash) {
+    private boolean verifyPassword(String password, String storedHash) {
+        // Legacy SHA-256 PIN hashes remain verifiable only to allow a controlled transition.
         if (storedHash != null && storedHash.matches("[0-9a-fA-F]{64}")) {
             try {
-                String legacy = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                        .digest(pin.getBytes(StandardCharsets.UTF_8)));
-                return MessageDigest.isEqual(legacy.getBytes(StandardCharsets.UTF_8),
-                        storedHash.getBytes(StandardCharsets.UTF_8));
+                String legacy = java.util.HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                        .digest(password.getBytes(StandardCharsets.UTF_8)));
+                return MessageDigest.isEqual(legacy.getBytes(StandardCharsets.UTF_8), storedHash.getBytes(StandardCharsets.UTF_8));
             } catch (Exception e) { throw new IllegalStateException(e); }
         }
-        return storedHash != null && pinEncoder.matches(pin, storedHash);
+        return storedHash != null && passwordEncoder.matches(password, storedHash);
     }
 
-    public Account createAccount(String name, String email, String pin, double openingDeposit) throws SQLException {
+    public Account createAccount(String name, String email, String password, double openingDeposit) throws SQLException {
         if (name == null || name.trim().length() < 2) throw new IllegalArgumentException("Enter a valid name.");
-        if (email == null || !email.contains("@") || email.trim().length() > 254) throw new IllegalArgumentException("Enter a valid email address.");
-        if (pin == null || !pin.matches("\\d{4}")) throw new IllegalArgumentException("PIN must contain exactly 4 digits.");
+        if (email == null || !email.matches("(?i)^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$") || email.trim().length() > 254)
+            throw new IllegalArgumentException("Enter a valid email address.");
+        if (password == null || password.length() < 8 || password.length() > 72)
+            throw new IllegalArgumentException("Password must contain 8 to 72 characters.");
         if (!Double.isFinite(openingDeposit) || openingDeposit < 0) throw new IllegalArgumentException("Opening deposit cannot be negative.");
         String number;
         try (Connection c = Database.connect()) {
-            do { number = String.valueOf(1000000000L + random.nextInt(900000000)); }
-            while (accountExists(c, number));
+            do { number = String.valueOf(1000000000L + random.nextInt(900000000)); } while (accountExists(c, number));
             c.setAutoCommit(false);
             try (PreparedStatement p = c.prepareStatement("INSERT INTO accounts(account_no,holder_name,email,pin_hash,balance) VALUES(?,?,?,?,?)")) {
-                p.setString(1, number); p.setString(2, name.trim()); p.setString(3, email.trim().toLowerCase()); p.setString(4, hashPin(pin)); p.setDouble(5, openingDeposit); p.executeUpdate();
+                p.setString(1, number); p.setString(2, name.trim()); p.setString(3, email.trim().toLowerCase());
+                p.setString(4, hashPassword(password)); p.setDouble(5, openingDeposit); p.executeUpdate();
             }
             if (openingDeposit > 0) addTransaction(c, number, "DEPOSIT", openingDeposit, "Opening deposit");
             c.commit();
@@ -56,17 +56,17 @@ public class BankService {
         }
     }
 
-    public Account login(String emailOrAccountNumber, String pin) throws SQLException {
+    public Account login(String email, String password) throws SQLException {
+        if (email == null || password == null) return null;
         try (Connection c = Database.connect(); PreparedStatement p = c.prepareStatement(
-                "SELECT account_no,holder_name,balance,pin_hash FROM accounts WHERE LOWER(email)=LOWER(?) OR account_no=?")) {
-            p.setString(1, emailOrAccountNumber.trim());
-            p.setString(2, emailOrAccountNumber.trim());
+                "SELECT account_no,holder_name,balance,pin_hash FROM accounts WHERE LOWER(email)=LOWER(?)")) {
+            p.setString(1, email.trim());
             try (ResultSet r = p.executeQuery()) {
-                if (!r.next() || !verifyPin(pin, r.getString("pin_hash"))) return null;
-                String storedHash = r.getString("pin_hash");
-                if (storedHash.matches("[0-9a-fA-F]{64}")) {
+                if (!r.next() || !verifyPassword(password, r.getString("pin_hash"))) return null;
+                String hash = r.getString("pin_hash");
+                if (hash != null && hash.matches("[0-9a-fA-F]{64}")) {
                     try (PreparedStatement update = c.prepareStatement("UPDATE accounts SET pin_hash=? WHERE account_no=?")) {
-                        update.setString(1, hashPin(pin)); update.setString(2, r.getString("account_no")); update.executeUpdate();
+                        update.setString(1, hashPassword(password)); update.setString(2, r.getString("account_no")); update.executeUpdate();
                     }
                 }
                 return new Account(r.getString("account_no"), r.getString("holder_name"), r.getDouble("balance"));
@@ -74,15 +74,33 @@ public class BankService {
         }
     }
 
+    public long totalAccounts() throws SQLException { return scalar("SELECT COUNT(*) FROM accounts"); }
+    public long totalTransactions() throws SQLException { return scalar("SELECT COUNT(*) FROM transactions"); }
+    public double totalBalances() throws SQLException {
+        try (Connection c=Database.connect(); Statement s=c.createStatement(); ResultSet r=s.executeQuery("SELECT COALESCE(SUM(balance),0) FROM accounts")) {
+            return r.next()?r.getDouble(1):0;
+        }
+    }
+    private long scalar(String sql) throws SQLException {
+        try(Connection c=Database.connect();Statement s=c.createStatement();ResultSet r=s.executeQuery(sql)){return r.next()?r.getLong(1):0;}
+    }
+    public List<AccountSummary> allAccounts() throws SQLException {
+        List<AccountSummary> rows=new ArrayList<>();
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement(
+                "SELECT account_no,holder_name,email,balance,created_at FROM accounts ORDER BY created_at DESC");
+            ResultSet r=p.executeQuery()){
+            while(r.next()) rows.add(new AccountSummary(r.getString(1),r.getString(2),r.getString(3),r.getDouble(4),r.getString(5)));
+        }
+        return rows;
+    }
+
     public double balance(String number) throws SQLException {
         try (Connection c = Database.connect(); PreparedStatement p = c.prepareStatement("SELECT balance FROM accounts WHERE account_no=?")) {
             p.setString(1, number); try (ResultSet r = p.executeQuery()) {
-                if (!r.next()) throw new IllegalArgumentException("Account not found.");
-                return r.getDouble(1);
+                if (!r.next()) throw new IllegalArgumentException("Account not found."); return r.getDouble(1);
             }
         }
     }
-
     public void deposit(String number, double amount) throws SQLException {
         validateAmount(amount);
         try (Connection c = Database.connect()) {
@@ -94,7 +112,6 @@ public class BankService {
             addTransaction(c, number, "DEPOSIT", amount, "Cash deposit"); c.commit();
         }
     }
-
     public void withdraw(String number, double amount) throws SQLException {
         validateAmount(amount);
         try (Connection c = Database.connect()) {
@@ -106,17 +123,14 @@ public class BankService {
             addTransaction(c, number, "WITHDRAWAL", amount, "Cash withdrawal"); c.commit();
         }
     }
-
     private void validateAmount(double amount) {
         if (!Double.isFinite(amount) || amount <= 0) throw new IllegalArgumentException("Amount must be greater than zero.");
     }
-
     private void addTransaction(Connection c, String number, String type, double amount, String note) throws SQLException {
         try (PreparedStatement p = c.prepareStatement("INSERT INTO transactions(account_no,type,amount,note) VALUES(?,?,?,?)")) {
             p.setString(1, number); p.setString(2, type); p.setDouble(3, amount); p.setString(4, note); p.executeUpdate();
         }
     }
-
     public List<Transaction> history(String number) throws SQLException {
         List<Transaction> list = new ArrayList<>();
         try (Connection c = Database.connect(); PreparedStatement p = c.prepareStatement(
