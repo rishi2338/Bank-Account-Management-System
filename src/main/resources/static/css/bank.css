@@ -301,3 +301,226 @@ body.app-body{background:radial-gradient(ellipse at 74% -12%,rgba(173,139,79,.12
 @media(max-width:760px){.app-body .main-content{padding:28px 18px 45px}.customer-body .balance-card{padding:26px 25px;min-height:190px}.customer-body .card-mark{right:6%;font-size:82px}.portfolio-layout{grid-template-columns:1fr;gap:25px}.portfolio-ring{width:190px;height:190px}.admin-analytics{padding:22px 18px}.admin-table-panel{padding:18px}.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.admin-metrics{grid-template-columns:1fr}.admin-metric{min-height:120px}.customer-body .balance{font-size:39px}.customer-body .card-mark{font-size:62px}.customer-body .fact-card strong{font-size:17px}.portfolio-live{display:none}}
 @media(prefers-reduced-motion:reduce){.app-body .nav,.customer-body .fact-card,.customer-body .cashflow-month{transition:none!important}}
+
+
+/* MIDNIGHT BLUE & SILVER — unified customer and admin dashboard palette */
+:root{
+  --bg:#07111f;
+  --surface:#0d1a2b;
+  --surface-2:#14243a;
+  --line:rgba(183,202,224,.17);
+  --text:#edf2f8;
+  --muted:#91a2b8;
+  --accent:#a9bfd8;
+  --mint:#a8c0d9;
+  --violet:#a9bfd8;
+}
+body.app-body,
+body.admin-body{
+  background:
+    radial-gradient(ellipse at 82% -12%,rgba(107,143,184,.16),transparent 37%),
+    radial-gradient(ellipse at 8% 55%,rgba(75,111,153,.09),transparent 34%),
+    #07111f;
+  color:#edf2f8;
+}
+.app-body .sidebar,
+.admin-sidebar{
+  background:rgba(7,16,29,.97);
+  border-right:1px solid rgba(169,191,216,.18);
+  box-shadow:12px 0 40px #0003;
+}
+.app-body .brand,
+.admin-sidebar .brand{color:#edf2f8}
+.app-body .brand span,
+.admin-sidebar .brand span,
+.app-body .eyebrow,
+.admin-eyebrow{color:#a9bfd8}
+.app-body .side-label{color:#7f94ad}
+.app-body .nav{color:#a4b3c6}
+.app-body .nav:hover,
+.admin-sidebar .nav:hover{
+  background:#a9bfd814;
+  color:#f2f6fb;
+}
+.app-body .nav.active,
+.admin-sidebar .nav.active{
+  background:linear-gradient(90deg,#a9bfd821,#a9bfd806);
+  color:#dce8f5;
+  box-shadow:inset 2px 0 #a9bfd8;
+}
+.app-body .avatar,
+.admin-avatar{
+  background:linear-gradient(145deg,#9fb5ce,#526b87);
+  color:#0a1727;
+  border:1px solid #d8e4f1aa;
+}
+.app-body .profile strong{color:#eaf0f7}
+.app-body .profile small{color:#93a4b8}
+.app-body .page-head{border-bottom-color:#a9bfd81f}
+.app-body .page-head h1{color:#edf2f8}
+.app-body .page-head h1 span{color:#b8cbe0}
+.app-body .page-head .muted{color:#9aabc0}
+.app-body .active-state,
+.app-body .admin-status{
+  border:1px solid #a9bfd83b;
+  color:#c7d7e9;
+  background:#a9bfd80c;
+}
+.app-body .active-state i,
+.app-body .admin-status i{
+  background:#a9c0d8;
+  box-shadow:0 0 12px #a9c0d877;
+}
+.customer-body .balance-card{
+  border-color:#a9bfd85c;
+  background:
+    radial-gradient(ellipse at 78% 20%,#d5e4f31c,transparent 34%),
+    linear-gradient(115deg,#1b3552 0%,#142a43 52%,#0c1b2d 100%);
+  box-shadow:0 24px 70px #0007,inset 0 1px #fff2;
+}
+.customer-body .balance-card:before{border-color:#c8d9ed2b}
+.customer-body .balance-card:after{
+  border-color:#c8d9ed25;
+  box-shadow:0 0 0 24px #c8d9ed09,0 0 0 50px #c8d9ed06,0 0 0 78px #c8d9ed04;
+}
+.customer-body .balance-label{color:#c1d1e3}
+.customer-body .balance{color:#f2f6fb}
+.customer-body .account-ref{color:#b4c4d7}
+.customer-body .card-mark{color:#c5d8ed35}
+.customer-body .card-mark small{color:#b8cbe088}
+.customer-body .fact-card,
+.customer-body .actions-panel,
+.customer-body .analytics-panel{
+  border-color:#a9bfd826;
+  background:linear-gradient(145deg,#12233a,#0c192a);
+}
+.customer-body .fact-card span{color:#9eb5cf}
+.customer-body .fact-card strong{color:#edf2f8}
+.customer-body .fact-card small{color:#94a5ba}
+.customer-body .fact-active{color:#b7cce2!important}
+.customer-body .section-head h2,
+.customer-body .action-copy strong{color:#edf2f8}
+.customer-body .section-head .muted,
+.customer-body .action-copy small{color:#9aabc0}
+.customer-body .action-block{border-top-color:#a9bfd81b}
+.customer-body .action-icon,
+.customer-body .transfer-icon{
+  background:#a9bfd817;
+  color:#c3d6eb;
+  border:1px solid #a9bfd83a;
+}
+.customer-body .action-icon.coral{
+  background:#7892ad18;
+  color:#c2cfdd;
+  border-color:#7892ad45;
+}
+.customer-body .money-form input,
+.customer-body .transfer-form input{
+  background:#081525;
+  border-color:#536a84;
+  color:#edf2f8;
+}
+.customer-body .money-form input:focus,
+.customer-body .transfer-form input:focus{
+  border-color:#b7cbe0;
+  box-shadow:0 0 0 3px #a9bfd81b;
+}
+.customer-body .button{
+  background:linear-gradient(110deg,#c5d2e0,#8fa6c0);
+  color:#0a1727;
+  border-color:#dbe5ef;
+  box-shadow:0 8px 22px #0004;
+}
+.customer-body .button.secondary{
+  background:#1a2c42;
+  color:#dce7f3;
+  border-color:#60758f;
+}
+.customer-body .chart-key{color:#aab9cb}
+.customer-body .chart-key i{background:#c0d1e4}
+.customer-body .chart-key .debit-key{background:#718ba8}
+.customer-body .credit-bar{background:linear-gradient(180deg,#d4e0ed,#829bb7)}
+.customer-body .debit-bar{background:linear-gradient(180deg,#91a8c1,#536e8d)}
+.customer-body .cashflow-label{color:#b2c0d1}
+.customer-body .cashflow-chart{border-bottom-color:#a9bfd825}
+.customer-body .logout{color:#aab9cb}
+.customer-body .logout:hover{color:#e6eef7}
+
+/* Administration console uses the same blue-silver system */
+.admin-body{background:#07111f}
+.admin-sidebar .brand span{color:#a9bfd8}
+.admin-sidebar .nav.active{color:#dce8f5}
+.admin-avatar{background:linear-gradient(145deg,#9fb5ce,#526b87);color:#0a1727}
+.admin-eyebrow{color:#a9bfd8}
+.admin-status{color:#c7d7e9}
+.admin-status i{background:#a9c0d8;box-shadow:0 0 12px #a9c0d877}
+.admin-metric,
+.admin-analytics,
+.admin-table-panel{
+  border-color:#a9bfd82b;
+  background:linear-gradient(145deg,#14243a,#0c1929);
+  box-shadow:0 18px 48px #0004;
+}
+.admin-metric:after{border-color:#a9bfd82b;box-shadow:0 0 0 14px #a9bfd809}
+.admin-metric span,
+.admin-analytics .section-head .muted,
+.admin-table-panel .section-head .muted{color:#9eb2c9}
+.admin-metric strong,
+.portfolio-ring-center strong,
+.portfolio-value{color:#edf3fa}
+.admin-metric small{color:#96a8bd}
+.admin-analytics .section-head h2,
+.admin-table-panel .section-head h2{color:#edf2f8}
+.portfolio-live,
+.admin-count{
+  color:#c9d8e8;
+  border-color:#a9bfd84a;
+  background:#a9bfd80a;
+}
+.portfolio-live i{background:#b7cce2;box-shadow:0 0 10px #b7cce2}
+.portfolio-ring{
+  background:conic-gradient(from -90deg,#c4d3e3 0 var(--active-share,0%),#526a84 var(--active-share,0%) 100%);
+  box-shadow:0 0 35px #a9bfd812,inset 0 0 0 1px #d9e5f255;
+}
+.portfolio-ring:before{
+  background:linear-gradient(145deg,#172a40,#0a1726);
+  border-color:#a9bfd83d;
+}
+.portfolio-ring-center span,
+.portfolio-ring-center small,
+.portfolio-summary span{color:#9eb5cf}
+.portfolio-summary{border-bottom-color:#a9bfd82b}
+.portfolio-summary strong{color:#d4e0ed}
+.active-dot{background:#c4d3e3;box-shadow:0 0 10px #c4d3e355}
+.suspended-dot{background:#607b99;box-shadow:0 0 10px #607b9955}
+.portfolio-label strong{color:#e2eaf3}
+.portfolio-label small,
+.portfolio-note{color:#94a7bd}
+.portfolio-track{background:#ffffff12}
+.portfolio-active-track{background:linear-gradient(90deg,#829bb7,#d4e0ed)}
+.portfolio-suspended-track{background:linear-gradient(90deg,#526b86,#8ba2bc)}
+.admin-table-panel th{color:#a9bfd8;border-bottom-color:#a9bfd82b}
+.admin-table-panel td{color:#d2deeb}
+.admin-table-panel tbody tr:hover td{background:#a9bfd80d}
+.admin-account{color:#c6d7e9}
+.admin-tools input,
+.adjust-form input,
+.adjust-form select{
+  background:#091728;
+  border-color:#536a84;
+  color:#edf2f8;
+}
+.admin-tools input:focus,
+.adjust-form input:focus{
+  border-color:#a9bfd8;
+  box-shadow:0 0 0 3px #a9bfd81b;
+}
+.status-pill.is-active{background:#1b3447;color:#c4d8e9;border-color:#6f8eaa77}
+.status-pill.is-suspended{background:#342d37;color:#c7b9ca;border-color:#8b789077}
+.adjust-row td{background:#0b1929;border-bottom-color:#a9bfd81c}
+.danger-button{background:#493440;color:#e0c5d1;border-color:#876a7a}
+.restore-button{background:#20384a;color:#c8d9e8;border-color:#718da8}
+.app-body .demo-warning{color:#94a7bd;border-top-color:#a9bfd824}
+@media(prefers-reduced-motion:reduce){
+  .app-body .nav,.customer-body .fact-card,.customer-body .cashflow-month{transition:none!important}
+}
