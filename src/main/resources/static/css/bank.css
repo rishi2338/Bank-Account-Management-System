@@ -585,3 +585,144 @@ body.admin-body{
 .friend-details small{font-size:10px;color:#91a5bd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:760px){.friends-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.friends-form{grid-template-columns:1fr}}
+
+
+/* NORTHSTAR REFINED CLIENT EXPERIENCE — elevated contact lists, feature panels and analytics */
+.customer-body .feature-panel{
+  position:relative;overflow:hidden;padding:28px 30px;margin-top:22px;
+  border:1px solid rgba(169,191,216,.24);border-radius:10px;
+  background:linear-gradient(135deg,rgba(22,42,65,.98),rgba(10,24,40,.98));
+  box-shadow:0 20px 55px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035);
+}
+.customer-body .feature-panel:before{
+  content:"";position:absolute;inset:0 0 auto;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(207,222,239,.42),transparent);
+}
+.customer-body .feature-panel .section-head{position:relative;align-items:center;margin-bottom:18px}
+.customer-body .feature-panel .section-head h2{
+  font-family:Georgia,"Times New Roman",serif;font-size:25px;font-weight:400;letter-spacing:.1px;color:#f0f4f9
+}
+.customer-body .feature-panel .section-head .muted{font-size:11px;color:#9eafc3}
+.customer-body .feature-panel .admin-count{
+  padding:8px 12px;border:1px solid #a9bfd84d;border-radius:3px;
+  background:linear-gradient(120deg,#a9bfd817,#a9bfd805);color:#d4e1ef;
+  font-size:9px;letter-spacing:1.25px;white-space:nowrap
+}
+.customer-body .feature-form{gap:11px;margin:20px 0 22px}
+.customer-body .feature-form input,.customer-body .feature-form select{
+  min-height:44px;padding:12px 14px;border:1px solid #536b85;border-radius:5px;
+  background:#081626;color:#eaf0f7;font-size:11px;transition:border-color .2s,box-shadow .2s,background .2s
+}
+.customer-body .feature-form input::placeholder{color:#7488a0}
+.customer-body .feature-form input:focus,.customer-body .feature-form select:focus{
+  border-color:#c1d2e4;background:#0b1c30;box-shadow:0 0 0 3px #a9bfd81c;outline:0
+}
+.customer-body .feature-form .button{min-height:44px;padding:0 18px;letter-spacing:.25px}
+.customer-body .feature-row{
+  min-height:66px;padding:13px 16px;margin:7px 0;border:1px solid #a9bfd81b;
+  border-radius:5px;background:linear-gradient(100deg,#a9bfd80c,#a9bfd803);
+  transition:transform .2s,border-color .2s,background .2s
+}
+.customer-body .feature-row:hover{
+  transform:translateX(3px);border-color:#a9bfd84b;background:#a9bfd812
+}
+.customer-body .feature-row>div{gap:6px}
+.customer-body .feature-row strong{font-size:13px;color:#edf3fa;font-weight:600;letter-spacing:.1px}
+.customer-body .feature-row small{font-size:10px;color:#9aadc3;letter-spacing:.15px}
+.customer-body .text-button{
+  padding:8px 12px;border:1px solid #a9bfd83b;border-radius:3px;
+  color:#c6d6e7;font-size:10px;letter-spacing:.35px;transition:all .2s
+}
+.customer-body .text-button:hover{background:#a9bfd817;border-color:#c0d1e3;color:#fff;text-decoration:none}
+.customer-body .feature-note{
+  color:#8fa3bb;border-top-color:#a9bfd823;font-size:10px;line-height:1.8
+}
+.customer-body .friends-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.customer-body .friend-card{
+  position:relative;min-height:91px;padding:15px 14px;gap:11px;align-items:center;
+  border:1px solid #a9bfd82b;border-radius:6px;
+  background:linear-gradient(145deg,#152b43,#0b1a2b);
+  box-shadow:0 10px 24px #0002;transition:transform .22s,border-color .22s,box-shadow .22s
+}
+.customer-body .friend-card:hover{
+  transform:translateY(-3px);border-color:#b9cce2a0;box-shadow:0 16px 32px #0004
+}
+.customer-body .friend-avatar{
+  flex-basis:42px;width:42px;height:42px;border-radius:50%;
+  border:1px solid #c4d5e755;background:linear-gradient(145deg,#b9cce0,#526b86);
+  color:#0b1a2a;font-family:Georgia,"Times New Roman",serif;font-size:18px;
+  box-shadow:0 4px 14px #0004
+}
+.customer-body .friend-details{gap:5px}
+.customer-body .friend-details strong{font-size:12px;color:#f0f4f9;font-weight:650}
+.customer-body .friend-details small{font-size:9px;color:#9eb0c5}
+.customer-body .friend-card form{align-self:flex-start}
+.customer-body .friend-card .text-button{padding:6px 8px;font-size:9px}
+.customer-body .analytics-panel{
+  position:relative;overflow:hidden;border:1px solid #a9bfd832;border-radius:9px;
+  background:linear-gradient(145deg,#142943,#0b1a2b);box-shadow:0 20px 55px #0003
+}
+.customer-body .analytics-panel .section-head h2{
+  font-family:Georgia,"Times New Roman",serif;font-size:25px;font-weight:400;color:#f0f4f9
+}
+.customer-body .analytics-panel .section-head .muted{color:#9eafc3;font-size:11px}
+.customer-body .cashflow-chart{
+  position:relative;min-height:220px;align-items:end;gap:clamp(12px,3vw,34px);
+  padding:24px 20px 12px;border-bottom:1px solid #a9bfd83b;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 48px,#a9bfd812 49px,#a9bfd812 50px)
+}
+.customer-body .cashflow-month{height:190px;min-width:0;justify-content:flex-end;gap:10px}
+.customer-body .cashflow-bars{height:166px;align-items:end;gap:7px}
+.customer-body .cashflow-bar{
+  width:clamp(12px,1.45vw,20px);min-height:3px;border-radius:4px 4px 1px 1px;
+  box-shadow:0 0 18px #a9bfd81c;transition:height .55s cubic-bezier(.2,.8,.2,1),filter .2s,transform .2s
+}
+.customer-body .cashflow-month:hover .cashflow-bar{filter:brightness(1.22);transform:scaleX(1.12)}
+.customer-body .credit-bar{background:linear-gradient(180deg,#e2edf8 0%,#9db5d0 55%,#617d9d 100%)}
+.customer-body .debit-bar{background:linear-gradient(180deg,#9bb3cc 0%,#637e9d 100%)}
+.customer-body .cashflow-label{font-size:10px;letter-spacing:.3px;color:#c1cede}
+.customer-body .chart-key{display:flex;align-items:center;gap:8px;font-size:9px;letter-spacing:.5px}
+.customer-body .chart-key i{width:8px;height:8px;border-radius:2px;background:#d3e0ed}
+.customer-body .chart-key .debit-key{background:#718ba8}
+.customer-body .chart-empty{padding:14px 0;color:#9aadc2;font-size:11px}
+.admin-body .admin-metric{
+  border-radius:7px;min-height:142px;padding:23px 22px;
+  background:linear-gradient(145deg,#172d46,#0c1b2d);
+  border-color:#a9bfd832;transition:transform .22s,border-color .22s,box-shadow .22s
+}
+.admin-body .admin-metric:hover{transform:translateY(-3px);border-color:#c0d2e65e;box-shadow:0 22px 48px #0005}
+.admin-body .admin-metric span{font-size:9px;letter-spacing:1.4px;color:#a9bfd8}
+.admin-body .admin-metric strong{font-family:Georgia,"Times New Roman",serif;font-size:clamp(25px,2.4vw,35px);color:#f0f4f9}
+.admin-body .admin-analytics,.admin-body .admin-table-panel{
+  border-radius:8px;border-color:#a9bfd832;
+  background:linear-gradient(145deg,#142943,#0b1a2b)
+}
+.admin-body .portfolio-ring{width:230px;height:230px;filter:drop-shadow(0 12px 22px #0004)}
+.admin-body .portfolio-ring:before{inset:15px}
+.admin-body .portfolio-ring-center strong{font-size:52px}
+.admin-body .portfolio-track{height:6px;border-radius:10px;overflow:hidden}
+.admin-body .portfolio-active-track,.admin-body .portfolio-suspended-track{border-radius:10px}
+.admin-body .admin-table-panel{padding:27px}
+.admin-body .admin-table-panel table{border-collapse:separate;border-spacing:0}
+.admin-body .admin-table-panel th{padding:15px 13px;font-size:9px;letter-spacing:1.2px}
+.admin-body .admin-table-panel td{padding:14px 13px;font-size:11px}
+.admin-body .admin-table-panel tbody tr:hover td{background:#a9bfd812}
+@media(max-width:1050px){
+ .customer-body .friends-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .customer-body .cashflow-chart{gap:12px;padding-left:8px;padding-right:8px}
+}
+@media(max-width:760px){
+ .customer-body .feature-panel{padding:21px 18px}
+ .customer-body .friends-grid{grid-template-columns:1fr}
+ .customer-body .friend-card{min-height:82px}
+ .customer-body .cashflow-chart{min-height:190px;gap:7px;padding:18px 5px 10px}
+ .customer-body .cashflow-month{height:165px}
+ .customer-body .cashflow-bars{height:140px;gap:4px}
+ .customer-body .cashflow-bar{width:13px}
+ .customer-body .analytics-panel{padding:20px 14px}
+ .admin-body .admin-table-panel{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ .customer-body .feature-row,.customer-body .friend-card,.customer-body .cashflow-bar,.admin-body .admin-metric{transition:none!important}
+ .customer-body .feature-row:hover,.customer-body .friend-card:hover,.admin-body .admin-metric:hover{transform:none}
+}
