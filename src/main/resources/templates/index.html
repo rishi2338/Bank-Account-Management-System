@@ -10,6 +10,7 @@
 <section class="panel auth-panel"><p class="eyebrow">SECURE ACCOUNT ACCESS</p><h2>Account sign-in</h2><p class="muted">Sign in using the email address and password registered for this application. Do not reuse passwords from other services.</p>
 <div class="alert success" th:if="${success}" th:text="${success}"></div><div class="alert error" th:if="${error}" th:text="${error}"></div>
 <form method="post" th:action="@{/login}" class="stack">
+<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 <label>TEST EMAIL ADDRESS<input name="email" type="email" autocomplete="username" required maxlength="254" placeholder="name@example.com"></label>
 <label>TEST PASSWORD<input name="password" type="password" autocomplete="current-password" required maxlength="72" placeholder="Enter your password"></label>
 <button class="button primary" type="submit">Sign in <span>→</span></button>
