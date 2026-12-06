@@ -1,6 +1,7 @@
 package com.rishi.bank;
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -34,14 +35,14 @@ public class BankWebController {
 
     @PostMapping("/login")
     public String login(@RequestParam String accountNumber, @RequestParam String pin,
-                        HttpSession session, RedirectAttributes flash) {
+                        HttpSession session, HttpServletRequest request, RedirectAttributes flash) {
         try {
             BankService.Account account = bank.login(accountNumber, pin);
             if (account == null) {
                 flash.addFlashAttribute("error", "The account number or PIN is incorrect.");
                 return "redirect:/";
             }
-            session.changeSessionId();
+            request.changeSessionId();
             session.setAttribute("bankAccount", account);
             session.setMaxInactiveInterval(20 * 60);
             return "redirect:/dashboard";
