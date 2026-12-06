@@ -193,13 +193,17 @@ public class BankWebController {
         if (account == null) { response.setStatus(401); return "Sign in required"; }
         try {
             response.setHeader("Content-Disposition", "attachment; filename=northstar-account-statement.csv");
-            StringBuilder out = new StringBuilder("Transaction ID,Date,Type,Description,Amount (INR)\n");
+            StringBuilder out = new StringBuilder("Transaction ID,Date,Type,Description,Amount (INR)").append((char)10);
             for (BankService.Transaction tx : bank.history(account.number())) {
-                String note = tx.note() == null ? "" : tx.note().replace("\\\"", "\\\"\\\"").replace("\\r", " ").replace("\\n", " ");
-                out.append(tx.id()).append(",\\\"").append(tx.date()).append("\\",").append(tx.type()).append(",\\\"").append(note).append("\\",").append(String.format(java.util.Locale.US, "%.2f", tx.amount())).append("\n");
+                out.append(tx.id()).append(",").append(csvField(tx.date())).append(",").append(tx.type()).append(",").append(csvField(tx.note())).append(",").append(String.format(java.util.Locale.US, "%.2f", tx.amount())).append((char)10);
             }
             return out.toString();
         } catch (Exception e) { response.setStatus(500); return "Unable to generate statement"; }
+    }
+    private String csvField(String value) {
+        String quote = String.valueOf((char)34);
+        String safe = value == null ? "" : value.replace(quote, quote + quote).replace((char)13, (char)32).replace((char)10, (char)32);
+        return quote + safe + quote;
     }
     @GetMapping("/receipt/{id}")
     public String receipt(@PathVariable long id, HttpSession session, Model model) {
