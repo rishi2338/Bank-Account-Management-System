@@ -25,7 +25,7 @@
 <main class="main-content">
   <header class="page-head">
     <div><p class="eyebrow">ACCOUNT ACTIVITY</p><h1>Transactions</h1><p class="muted">A complete record of your account activity.</p></div>
-    <a class="button secondary" href="/dashboard">← Dashboard</a>
+    <div class="receipt-actions"><a class="button secondary" href="/dashboard">← Dashboard</a><a class="button" href="/statement.csv">Download CSV statement</a></div>
   </header>
   <div class="panel table-panel">
     <div class="section-head"><div><h2>All simulated entries</h2><p class="muted" th:text="|${transactions.size()} records|">0 records</p></div></div>
