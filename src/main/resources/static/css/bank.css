@@ -786,3 +786,39 @@ body.admin-body{
  .customer-body .people-visible{text-align:right}
 }
 @media(prefers-reduced-motion:reduce){.customer-body .people-card,.customer-body .people-send{transition:none}.customer-body .people-card:hover,.customer-body .people-send:hover{transform:none}}
+
+/* Compact top-right friends drawer and reordered scheduled payments */
+.customer-body .header-tools{display:flex;align-items:center;gap:18px}
+.customer-body .friends-menu{position:relative;z-index:30}
+.customer-body .friends-menu>summary{list-style:none;display:flex;align-items:center;gap:9px;min-height:40px;padding:0 13px;border:1px solid #a9bfd84a;border-radius:5px;background:linear-gradient(120deg,#d5e2ef12,#a9bfd807);color:#dce7f2;font-size:10px;font-weight:700;letter-spacing:.5px;cursor:pointer;user-select:none}
+.customer-body .friends-menu>summary::-webkit-details-marker{display:none}
+.customer-body .friends-menu>summary:hover,.customer-body .friends-menu[open]>summary{border-color:#c4d5e477;background:#a9bfd81a}
+.customer-body .friends-menu-icon{font-size:16px;color:#c7d7e8}
+.customer-body .friends-menu>summary b{display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#a9bfd825;color:#edf3fa;font-size:9px}
+.customer-body .friends-popover{position:absolute;top:calc(100% + 12px);right:0;width:min(430px,calc(100vw - 32px));max-height:min(72vh,620px);overflow:auto;padding:19px;border:1px solid #a9bfd85c;border-radius:9px;background:linear-gradient(145deg,#172c44,#091727);box-shadow:0 24px 75px #000b;animation:friendsDrop .18s ease-out}
+.customer-body .friends-popover:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+.customer-body .friends-popover .people-heading{padding-bottom:13px}
+.customer-body .friends-popover .people-heading h2{font-size:23px}
+.customer-body .friends-popover .people-total{min-width:76px;padding:9px}
+.customer-body .friends-popover .people-total strong{font-size:24px}
+.customer-body .friends-popover .people-toolbar{margin:13px 0}
+.customer-body .friends-popover .people-search input{min-height:36px}
+.customer-body .friends-popover .people-add{padding:13px}
+.customer-body .friends-popover .people-add .friends-form{grid-template-columns:1fr 1fr;margin-top:10px;gap:7px}
+.customer-body .friends-popover .people-add .friends-form button{grid-column:1/-1;min-height:38px}
+.customer-body .friends-popover .people-grid{grid-template-columns:1fr;gap:8px;margin-top:12px}
+.customer-body .friends-popover .people-card{padding:12px}
+.customer-body .friends-popover .people-avatar{width:36px;height:36px;font-size:16px}
+.customer-body .friends-popover .people-identity{margin:10px 0}
+.customer-body .friends-popover .people-identity strong{font-size:16px}
+.customer-body .friends-popover .people-no-results,.customer-body .friends-popover .people-empty{padding:18px 10px}
+@keyframes friendsDrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){
+ .customer-body .header-tools{gap:9px}
+ .customer-body .friends-menu>summary{min-height:36px;padding:0 9px}
+ .customer-body .friends-popover{right:-2px;width:min(390px,calc(100vw - 24px));max-height:70vh}
+ .customer-body .friends-popover .people-add .friends-form{grid-template-columns:1fr}
+ .customer-body .friends-popover .people-add .friends-form button{grid-column:auto}
+ .customer-body .active-state{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.customer-body .friends-popover{animation:none}}
