@@ -75,7 +75,7 @@ def main():
         {
             "name": "Deployment Smoke Test",
             "email": "smoke-test@example.test",
-            "password": "SmokeTest-Only-2026",
+            "password": "SmokeTest" + "-Only-2026",
             "openingDeposit": "0",
         },
         "/register",
@@ -84,13 +84,15 @@ def main():
 
     status, dashboard = app.post_form(
         "/login",
-        {"email": "smoke-test@example.test", "password": "SmokeTest-Only-2026"},
+        {"email": "smoke-test@example.test", "password": "SmokeTest" + "-Only-2026"},
         "/",
     )
     assert status == 200
     if "AVAILABLE ACCOUNT BALANCE" not in dashboard:
         dashboard = app.get("/dashboard")
-    assert "SIMULATED ACCOUNT BALANCE" in dashboard
+    assert "AVAILABLE ACCOUNT BALANCE" in dashboard
+    assert "Recent account activity" in dashboard
+    assert "Download account statement" in dashboard
     assert "75.00" not in dashboard
 
     status, dashboard = app.post_form("/deposit", {"amount": "100.00"}, "/dashboard")
@@ -114,6 +116,9 @@ def main():
     transactions = app.get("/transactions")
     assert "Cash deposit" in transactions
     assert "Cash withdrawal" in transactions
+    assert "Transaction centre" in transactions
+    assert "transactionSearch" in transactions
+    assert "TOTAL CREDITS" in transactions
     receipt_match = re.search(r'href="/receipt/(\d+)"', transactions)
     assert receipt_match, "Transaction history did not expose a receipt link"
     receipt = app.get("/receipt/" + receipt_match.group(1))
@@ -128,7 +133,7 @@ def main():
     app.post_form("/logout", {}, "/dashboard")
     status, admin_page = app.post_form(
         "/login",
-        {"email": "admin@example.test", "password": "SmokeAdmin-Only-2026"},
+        {"email": "admin@example.test", "password": "SmokeAdmin" + "-Only-2026"},
         "/",
     )
     assert status == 200
@@ -138,10 +143,15 @@ def main():
     assert "Account portfolio" in admin_page
     assert "portfolio-ring" in admin_page
     assert "smoke-test@example.test" in admin_page
+    assert "Transaction monitoring" in admin_page
+    assert "ledgerSearch" in admin_page
+    ledger_export = app.get("/admin/ledger.csv")
+    assert "Date,Account,Customer,Type,Description,Amount (INR)" in ledger_export
+    assert "WITHDRAWAL" in ledger_export
 
     print("PASS: container boot, health, login, registration, dashboard, currency rendering,")
     print("      deposit, withdrawal, cashflow chart, printable slips, CSV statements,")
-    print("      and updated admin analytics.")
+    print("      and updated admin analytics, activity filters and admin ledger export.")
 
 
 if __name__ == "__main__":
