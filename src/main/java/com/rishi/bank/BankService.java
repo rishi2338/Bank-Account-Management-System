@@ -10,7 +10,7 @@ import java.util.List;
 
 public class BankService {
     public record Account(String number, String holder, double balance) {}
-    public record Transaction(String type, double amount, String note, String date) {}
+    public record Transaction(long id, String type, double amount, String note, String date) {}
     public record AccountSummary(String number, String holder, String email, double balance, String createdAt, String status) {}
     public record AdminTransaction(String accountNumber, String holder, String type, double amount, String note, String date) {}
     private final SecureRandom random = new SecureRandom();
@@ -196,13 +196,23 @@ public class BankService {
             p.setString(1, number); p.setString(2, type); p.setDouble(3, amount); p.setString(4, note); p.executeUpdate();
         }
     }
+    public Transaction transaction(String accountNumber, long transactionId) throws SQLException {
+        try (Connection c=Database.connect(); PreparedStatement p=c.prepareStatement(
+                "SELECT id,type,amount,note,created_at FROM transactions WHERE account_no=? AND id=?")) {
+            p.setString(1,accountNumber); p.setLong(2,transactionId);
+            try(ResultSet r=p.executeQuery()) {
+                if(!r.next()) return null;
+                return new Transaction(r.getLong(1),r.getString(2),r.getDouble(3),r.getString(4),r.getString(5));
+            }
+        }
+    }
     public List<Transaction> history(String number) throws SQLException {
         List<Transaction> list = new ArrayList<>();
         try (Connection c = Database.connect(); PreparedStatement p = c.prepareStatement(
-                "SELECT type,amount,note,created_at FROM transactions WHERE account_no=? ORDER BY id DESC")) {
+                "SELECT id,type,amount,note,created_at FROM transactions WHERE account_no=? ORDER BY id DESC")) {
             p.setString(1, number);
             try (ResultSet r = p.executeQuery()) {
-                while (r.next()) list.add(new Transaction(r.getString(1), r.getDouble(2), r.getString(3), r.getString(4)));
+                while (r.next()) list.add(new Transaction(r.getLong(1), r.getString(2), r.getDouble(3), r.getString(4), r.getString(5)));
             }
         }
         return list;
