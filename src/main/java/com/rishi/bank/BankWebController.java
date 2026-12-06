@@ -92,7 +92,7 @@ public class BankWebController {
             List<BankService.Transaction> all = bank.history(account.number());
             model.addAttribute("transactions", all.stream().limit(6).toList());
             model.addAttribute("beneficiaries", bank.beneficiaries(account.number()));
-            model.addAttribute("scheduledTransfers", bank.scheduledTransfers(account.number()));
+            model.addAttribute("scheduledTransfers", bank.scheduledTransfers(account.number()));\n            model.addAttribute("friends", bank.friends(account.number()));
             addCashflowChart(model, all);
             return "dashboard";
         } catch (Exception e) {
@@ -177,6 +177,21 @@ public class BankWebController {
         BankService.Account account=current(session);if(account==null)return "redirect:/";
         try{bank.cancelScheduledTransfer(account.number(),id);flash.addFlashAttribute("success","Scheduled transfer cancelled.");}
         catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}return "redirect:/dashboard";
+    }
+
+    @PostMapping("/friends/add")
+    public String addFriend(@RequestParam String displayName,@RequestParam String friendAccount,HttpSession session,RedirectAttributes flash) {
+        BankService.Account account=current(session);if(account==null)return "redirect:/";
+        try{bank.addFriend(account.number(),friendAccount.trim(),displayName);flash.addFlashAttribute("success","Friend added to your list.");}
+        catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}
+        return "redirect:/dashboard";
+    }
+    @PostMapping("/friends/remove")
+    public String removeFriend(@RequestParam long id,HttpSession session,RedirectAttributes flash) {
+        BankService.Account account=current(session);if(account==null)return "redirect:/";
+        try{bank.removeFriend(account.number(),id);flash.addFlashAttribute("success","Friend removed from your list.");}
+        catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}
+        return "redirect:/dashboard";
     }
 
     @PostMapping("/admin/logout")
