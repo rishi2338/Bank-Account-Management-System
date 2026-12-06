@@ -97,6 +97,10 @@ public class BankWebController {
             return "admin";
         } catch (Exception e) {
             model.addAttribute("adminEmail", session.getAttribute("adminEmail"));
+            model.addAttribute("accountCount", 0);
+            model.addAttribute("transactionCount", 0);
+            model.addAttribute("totalBalances", 0.0);
+            model.addAttribute("accounts", java.util.List.of());
             model.addAttribute("adminError", "Unable to load admin data. Check the database connection.");
             return "admin";
         }
