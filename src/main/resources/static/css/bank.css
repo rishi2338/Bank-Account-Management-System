@@ -1509,3 +1509,27 @@ html[data-theme="dark"] .button:not(.secondary){background:linear-gradient(110de
 html[data-theme="dark"] .button.success{background:linear-gradient(110deg,#168b70,#1caa83);color:#f0fff9}
 html[data-theme="dark"] .button.danger{background:linear-gradient(110deg,#a94c49,#c66a55);color:#fff7f4}
 html[data-theme="dark"] .button.warning{background:linear-gradient(110deg,#a76a2c,#ce913c);color:#fffaf0}
+
+/* Rich multi-accent palette across the entire dark banking experience */
+:root{--accent-blue:#4aa8f0;--accent-cyan:#35c9f4;--accent-green:#35d5a4;--accent-orange:#ffad48;--accent-violet:#a48aff;--accent-rose:#ed83b5;--accent-yellow:#f0d45c;--accent-teal:#25b9ae;--accent-coral:#ff907e}
+html[data-theme="dark"] .panel:nth-of-type(6n+1),html[data-theme="dark"] .dashboard-card:nth-of-type(6n+1){border-top:2px solid #4aa8f0}
+html[data-theme="dark"] .panel:nth-of-type(6n+2),html[data-theme="dark"] .dashboard-card:nth-of-type(6n+2){border-top:2px solid #35d5a4}
+html[data-theme="dark"] .panel:nth-of-type(6n+3),html[data-theme="dark"] .dashboard-card:nth-of-type(6n+3){border-top:2px solid #ffad48}
+html[data-theme="dark"] .panel:nth-of-type(6n+4),html[data-theme="dark"] .dashboard-card:nth-of-type(6n+4){border-top:2px solid #a48aff}
+html[data-theme="dark"] .panel:nth-of-type(6n+5),html[data-theme="dark"] .dashboard-card:nth-of-type(6n+5){border-top:2px solid #ed83b5}
+html[data-theme="dark"] .panel:nth-of-type(6n),html[data-theme="dark"] .dashboard-card:nth-of-type(6n){border-top:2px solid #35c9f4}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .dashboard-card{box-shadow:0 12px 34px #0002,inset 0 1px #ffffff05}
+html[data-theme="dark"] .panel:hover,html[data-theme="dark"] .dashboard-card:hover{border-color:#7898bb66;box-shadow:0 16px 38px #0004,0 0 22px #4aa8f014}
+html[data-theme="dark"] input:focus,html[data-theme="dark"] select:focus,html[data-theme="dark"] textarea:focus{border-color:#4aa8f0!important;box-shadow:0 0 0 3px #4aa8f02a!important;outline:0}
+html[data-theme="dark"] input[type="checkbox"]{accent-color:#35d5a4}html[data-theme="dark"] input[type="radio"]{accent-color:#a48aff}
+html[data-theme="dark"] .nav:nth-of-type(5n+1) .nav-icon{color:#65b8fa}html[data-theme="dark"] .nav:nth-of-type(5n+2) .nav-icon{color:#48dcb0}html[data-theme="dark"] .nav:nth-of-type(5n+3) .nav-icon{color:#ffbd67}html[data-theme="dark"] .nav:nth-of-type(5n+4) .nav-icon{color:#b6a1ff}html[data-theme="dark"] .nav:nth-of-type(5n) .nav-icon{color:#f18fbd}
+html[data-theme="dark"] .nav.active .nav-icon{filter:drop-shadow(0 0 5px currentColor)}
+html[data-theme="dark"] .status-pill.is-active{background:#153b34;color:#8ce5c8}html[data-theme="dark"] .status-pill.is-suspended{background:#44272e;color:#ffb3bd}
+html[data-theme="dark"] .table tbody tr:hover{background:#1a2c40}
+html[data-theme="dark"] .table tbody tr:nth-child(4n+1) td:first-child{box-shadow:inset 2px 0 #4aa8f0}html[data-theme="dark"] .table tbody tr:nth-child(4n+2) td:first-child{box-shadow:inset 2px 0 #35d5a4}html[data-theme="dark"] .table tbody tr:nth-child(4n+3) td:first-child{box-shadow:inset 2px 0 #ffad48}html[data-theme="dark"] .table tbody tr:nth-child(4n) td:first-child{box-shadow:inset 2px 0 #a48aff}
+html[data-theme="dark"] .button.secondary{border-color:#52799e;color:#b7d9f4;background:#1a2b40}html[data-theme="dark"] .button.secondary:hover{border-color:#4aa8f0;background:#203a55}
+html[data-theme="dark"] .button:focus-visible{outline:3px solid #4aa8f0;outline-offset:3px}
+html[data-theme="dark"] .reference-category:nth-child(5n+1)>i{background:#4aa8f0!important}html[data-theme="dark"] .reference-category:nth-child(5n+2)>i{background:#35d5a4!important}html[data-theme="dark"] .reference-category:nth-child(5n+3)>i{background:#ffad48!important}html[data-theme="dark"] .reference-category:nth-child(5n+4)>i{background:#a48aff!important}html[data-theme="dark"] .reference-category:nth-child(5n)>i{background:#ed83b5!important}
+html[data-theme="dark"] .reference-stat:nth-child(3n+1) .reference-stat-top{color:#72c3ff}html[data-theme="dark"] .reference-stat:nth-child(3n+2) .reference-stat-top{color:#66e3bb}html[data-theme="dark"] .reference-stat:nth-child(3n) .reference-stat-top{color:#ffc47c}
+html[data-theme="dark"] .progress-bar>span,html[data-theme="dark"] .progress-fill{background:linear-gradient(90deg,#2589e8,#31c8f4,#31d6a3)!important}
+html[data-theme="dark"] .divider-accent{background:linear-gradient(90deg,#2589e8,#31c8f4,#31d6a3,#ffad48,#9c8bff)}
