@@ -10,7 +10,7 @@
 <div class="alert success" th:if="${success}" th:text="${success}"></div><div class="alert error" th:if="${error}" th:text="${error}"></div>
 <form method="post" th:action="@{/login}" class="stack">
 <label>EMAIL ADDRESS<input name="email" type="email" autocomplete="username" required maxlength="254" placeholder="name@example.com"></label>
-<label>PASSWORD<input name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="72" placeholder="Enter your password"></label>
+<label>PASSWORD<input name="password" type="password" autocomplete="current-password" required maxlength="72" placeholder="Enter your password"></label>
 <button class="button primary" type="submit">Sign in <span>→</span></button>
 </form>
 <div class="form-foot">New to Northstar? <a href="/register">Open an account</a></div>
