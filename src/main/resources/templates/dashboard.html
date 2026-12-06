@@ -78,4 +78,23 @@
  </div>
  <p class="feature-note">Instructions are queued for administrator processing in this academic simulation. Funds are not moved automatically.</p>
 </section>
+
+<section class="panel table-panel feature-panel friends-panel">
+ <div class="section-head"><div><h2>Friends list</h2><p class="muted">Keep your trusted people close in one private account directory.</p></div><span class="admin-count" th:text="${friends.size()} + ' FRIENDS'">0 FRIENDS</span></div>
+ <form class="feature-form friends-form" method="post" th:action="@{/friends/add}">
+  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+  <input name="displayName" minlength="2" maxlength="80" placeholder="Friend's name" aria-label="Friend's name" required>
+  <input name="friendAccount" inputmode="numeric" pattern="[0-9]{10,15}" maxlength="15" placeholder="Friend's account number" aria-label="Friend's account number" required>
+  <button class="button small" type="submit">Add friend</button>
+ </form>
+ <div class="friends-grid" th:if="${!#lists.isEmpty(friends)}">
+  <article class="friend-card" th:each="friend : ${friends}">
+   <div class="friend-avatar" aria-hidden="true" th:text="${#strings.toUpperCase(#strings.substring(friend.displayName(),0,1))}">F</div>
+   <div class="friend-details"><strong th:text="${friend.displayName()}">Friend</strong><small th:text="${friend.holderName()}">Account holder</small><small th:text="|Account ending ${#strings.substring(friend.accountNumber(),#strings.length(friend.accountNumber())-4)}|">Account ending 0000</small></div>
+   <form method="post" th:action="@{/friends/remove}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="id" th:value="${friend.id()}"><button class="text-button" type="submit">Remove</button></form>
+  </article>
+ </div>
+ <p class="muted" th:if="${#lists.isEmpty(friends)}">Your friends list is empty. Add an active customer account to get started.</p>
+ <p class="feature-note">This is a private saved-contacts list, not a mutual friend request or social network. Only the last four account digits are displayed.</p>
+</section>
 </body></html>
