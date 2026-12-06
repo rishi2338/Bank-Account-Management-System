@@ -46,4 +46,36 @@
 <div class="activity-footer"><a class="button secondary" href="/transactions">Open transaction centre</a><a class="button" href="/statement.csv">Download account statement</a></div>
 </section>
 
+
+<section class="panel table-panel feature-panel">
+ <div class="section-head"><div><h2>Saved beneficiaries</h2><p class="muted">Keep trusted project accounts ready for future transfers.</p></div><span class="admin-count" th:text="${beneficiaries.size()} + ' SAVED'">0 SAVED</span></div>
+ <form class="feature-form beneficiary-form" method="post" th:action="@{/beneficiaries/add}">
+  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+  <input name="nickname" minlength="2" maxlength="80" placeholder="Beneficiary name" aria-label="Beneficiary name" required>
+  <input name="recipientAccount" inputmode="numeric" pattern="[0-9]{10,15}" maxlength="15" placeholder="Recipient account number" aria-label="Recipient account number" required>
+  <button class="button small" type="submit">Save beneficiary</button>
+ </form>
+ <div th:if="${!#lists.isEmpty(beneficiaries)}">
+  <div class="feature-row" th:each="b : ${beneficiaries}"><div><strong th:text="${b.nickname()}">Beneficiary</strong><small th:text="|Account ending ${#strings.substring(b.accountNumber(),#strings.length(b.accountNumber())-4)}|">Account ending 0000</small></div>
+   <form method="post" th:action="@{/beneficiaries/remove}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="id" th:value="${b.id()}"><button class="text-button" type="submit">Remove</button></form></div>
+ </div>
+ <p class="muted" th:if="${#lists.isEmpty(beneficiaries)}">No beneficiaries saved yet.</p>
+</section>
+<section class="panel table-panel feature-panel">
+ <div class="section-head"><div><h2>Schedule a transfer</h2><p class="muted">Create a future-dated payment instruction for a saved beneficiary.</p></div><span class="admin-count">PAYMENT QUEUE</span></div>
+ <form class="feature-form schedule-form" method="post" th:action="@{/transfer/schedule}">
+  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+  <select name="beneficiaryId" aria-label="Choose beneficiary" required><option value="">Choose beneficiary</option><option th:each="b : ${beneficiaries}" th:value="${b.id()}" th:text="${b.nickname() + ' · •••• ' + #strings.substring(b.accountNumber(),#strings.length(b.accountNumber())-4)}"></option></select>
+  <input name="amount" type="number" min="0.01" step="0.01" max="10000000" placeholder="Amount ₹" aria-label="Amount" required>
+  <input name="scheduledDate" type="date" aria-label="Transfer date" required>
+  <input name="note" maxlength="160" placeholder="Payment note (optional)" aria-label="Payment note">
+  <button class="button small" type="submit" th:disabled="${#lists.isEmpty(beneficiaries)}">Schedule instruction</button>
+ </form>
+ <div th:if="${!#lists.isEmpty(scheduledTransfers)}">
+  <div class="feature-row" th:each="s : ${scheduledTransfers}"><div><strong th:text="${s.beneficiaryName()}">Beneficiary</strong><small th:text="|₹${#numbers.formatDecimal(s.amount(),1,'COMMA',2,'POINT')} · ${s.scheduledDate()} · ${s.status()}|">Payment</small></div>
+   <form th:if="${s.status() == 'PENDING'}" method="post" th:action="@{/transfer/schedule/cancel}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="id" th:value="${s.id()}"><button class="text-button" type="submit">Cancel</button></form>
+  </div>
+ </div>
+ <p class="feature-note">Instructions are queued for administrator processing in this academic simulation. Funds are not moved automatically.</p>
+</section>
 </body></html>
