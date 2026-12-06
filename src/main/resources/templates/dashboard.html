@@ -77,6 +77,44 @@
 </section>
 
 
+
+<section class="reference-quick-row">
+ <a class="reference-quick-action quick-deposit" href="#depositAmount"><span class="reference-icon">＋</span><strong>Deposit</strong><small>Add funds</small></a>
+ <a class="reference-quick-action quick-send" href="#recipientAccount"><span class="reference-icon">↗</span><strong>Send</strong><small>Transfer money</small></a>
+ <details class="reference-quick-action quick-receive"><summary><span class="reference-icon">↓</span><strong>Receive</strong><small>Account details</small></summary><div class="receive-popover"><span>YOUR ACCOUNT NUMBER</span><strong th:text="${account.number()}">0000000000</strong><button type="button" class="button small" data-copy-account>Copy account number</button><small>Share this number to receive a simulated account transfer.</small></div></details>
+ <a class="reference-quick-action quick-report" href="/statement.csv"><span class="reference-icon">▤</span><strong>Statement</strong><small>Download CSV</small></a>
+</section>
+<section class="reference-month-grid">
+ <article class="reference-stat income-stat"><div class="reference-stat-top"><span>MONTHLY INCOME</span><i>↗</i></div><strong th:text="|₹${#numbers.formatDecimal(monthIncome,1,'COMMA',2,'POINT')}|">₹0.00</strong><small>This calendar month</small><div class="stat-accent income-accent"></div></article>
+ <article class="reference-stat expense-stat"><div class="reference-stat-top"><span>MONTHLY EXPENSES</span><i>↘</i></div><strong th:text="|₹${#numbers.formatDecimal(monthExpenses,1,'COMMA',2,'POINT')}|">₹0.00</strong><small>Debits and outgoing transfers</small><div class="stat-accent expense-accent"></div></article>
+ <article class="reference-stat savings-stat"><div class="reference-stat-top"><span>SAVINGS GOALS</span><i>◎</i></div><strong th:text="${savingsGoals.size()}">0</strong><small>Active savings pockets</small><div class="stat-accent savings-accent"></div></article>
+</section>
+<section class="reference-feature-grid">
+ <article class="reference-widget reference-cards-widget">
+  <div class="section-head"><div><p class="eyebrow">PAYMENT WALLET</p><h2>My cards</h2><p class="muted">Your simulated virtual debit cards.</p></div><a class="reference-see-all" href="/financial-tools">Manage cards ↗</a></div>
+  <div class="reference-card-strip" th:if="${!#lists.isEmpty(virtualCards)}">
+   <article class="reference-bank-card" th:each="card,stat : ${virtualCards}" th:classappend="${stat.index % 3 == 1 ? ' card-orange' : (stat.index % 3 == 2 ? ' card-green' : '')}">
+    <div class="reference-card-top"><span>NORTHSTAR <small>VIRTUAL</small></span><span class="reference-card-chip"></span></div>
+    <span class="reference-card-state" th:text="${card.status()}">ACTIVE</span>
+    <strong th:text="${card.nickname()}">Everyday</strong>
+    <div class="reference-card-bottom"><span th:text="|•••• •••• •••• ${card.lastFour()}|">•••• 0000</span><span>DEBIT</span></div>
+   </article>
+  </div>
+  <div class="reference-empty" th:if="${#lists.isEmpty(virtualCards)}">No cards yet. Create a virtual card and set a monthly spending limit.</div>
+ </article>
+ <article class="reference-widget categories-widget">
+  <div class="section-head"><div><p class="eyebrow">SPENDING BREAKDOWN</p><h2>Categories</h2><p class="muted">Current-month account debits.</p></div><a class="reference-see-all" href="/financial-tools">See all ↗</a></div>
+  <div class="category-total" th:text="|₹${#numbers.formatDecimal(monthExpenses,1,'COMMA',2,'POINT')} spent|">₹0 spent</div>
+  <div class="category-stack"><span th:each="item : ${categorySpend}" th:style="|width:${item.percent()}%;background:${item.color()}|"></span></div>
+  <div class="reference-category-list"><div class="reference-category" th:each="item : ${categorySpend}"><i th:style="|background:${item.color()}|"></i><span th:text="${item.label()}">Transfers</span><strong th:text="|₹${#numbers.formatDecimal(item.amount(),1,'COMMA',2,'POINT')}|">₹0</strong><small th:text="|${item.percent()}%|">0%</small></div></div>
+  <p class="reference-empty" th:if="${!hasMonthlyActivity}">Your category breakdown will appear after account activity is recorded this month.</p>
+ </article>
+</section>
+<section class="reference-widget reference-goals-widget" th:if="${!#lists.isEmpty(savingsGoals)}">
+ <div class="section-head"><div><p class="eyebrow">BUILD YOUR RESERVES</p><h2>Savings progress</h2><p class="muted">Track the goals you are working towards.</p></div><a class="reference-see-all" href="/financial-tools">Manage goals ↗</a></div>
+ <div class="reference-goal-list"><article class="reference-goal" th:each="goal,stat : ${savingsGoals}" th:classappend="${stat.index % 3 == 0 ? ' goal-blue' : (stat.index % 3 == 1 ? ' goal-green' : ' goal-orange')}"><div><strong th:text="${goal.title()}">Goal</strong><small th:text="|₹${#numbers.formatDecimal(goal.savedAmount(),1,'COMMA',2,'POINT')} of ₹${#numbers.formatDecimal(goal.targetAmount(),1,'COMMA',2,'POINT')}|">₹0 of ₹0</small></div><b th:text="|${#numbers.formatDecimal(goal.progress(),1,0)}%|">0%</b><div class="reference-goal-track"><span th:style="|width:${goal.progress()}%|"></span></div></article></div>
+</section>
+
 <section class="analytics-panel panel"><div class="section-head"><div><h2>Your cash flow</h2><p class="muted">A six-month view of incoming and outgoing activity.</p></div><span class="chart-key"><i></i> Credits <i class="debit-key"></i> Debits</span></div>
 <div class="cashflow-chart" role="img" aria-label="Monthly credits and debits for the last six months">
 <div class="cashflow-month" th:each="month : ${chartMonths}"><div class="cashflow-bars">
@@ -106,4 +144,4 @@
 <script>
 (()=>{const search=document.getElementById('friendSearch'),grid=document.getElementById('friendsGrid'),count=document.getElementById('friendVisibleCount'),empty=document.getElementById('friendsNoResults');if(search&&grid){const cards=[...grid.querySelectorAll('.people-card')];const filter=()=>{const q=search.value.trim().toLowerCase();let visible=0;cards.forEach(card=>{const show=card.dataset.search.includes(q);card.hidden=!show;if(show)visible++;});if(count)count.textContent=visible+' CONTACT'+(visible===1?'':'S');if(empty)empty.hidden=visible!==0;};search.addEventListener('input',filter);grid.addEventListener('click',event=>{const button=event.target.closest('[data-send-friend]');if(!button)return;const card=button.closest('.people-card'),input=document.getElementById('recipientAccount');if(!card||!input)return;input.value=card.dataset.account;input.scrollIntoView({behavior:'smooth',block:'center'});input.focus({preventScroll:true});input.dispatchEvent(new Event('input',{bubbles:true}));const menu=document.querySelector('.friends-menu');if(menu)menu.open=false;});}})();
 </script>
-<script th:src="@{/js/theme.js}" defer></script></body></html>
+<script>(()=>{const button=document.querySelector('[data-copy-account]');if(button){button.addEventListener('click',async()=>{const value=document.querySelector('.receive-popover strong')?.textContent?.trim();try{await navigator.clipboard.writeText(value);button.textContent='Copied';}catch(e){button.textContent='Copy unavailable';}});}})();</script><script th:src="@{/js/theme.js}" defer></script></body></html>
