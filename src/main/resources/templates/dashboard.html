@@ -28,7 +28,7 @@
     group.style.cssText='display:flex;flex-direction:column;align-items:center;justify-content:end;gap:9px;min-width:0;height:100%;';
     const pair=document.createElement('div');
     pair.style.cssText='display:flex;align-items:end;justify-content:center;gap:5px;width:100%;height:calc(100% - 26px);';
-    const series=[]; series.push([credits[index]||0,'#63cdb0','Credits']); series.push([debits[index]||0,'#e59b88','Debits']); series.forEach(([value,color,name])=>{.forEach(([value,color,name])=>{
+    const series=[]; series.push([credits[index]||0,'#63cdb0','Credits']); series.push([debits[index]||0,'#e59b88','Debits']); series.forEach(([value,color,name])=>{
       const bar=document.createElement('div');
       const height=value>0?Math.max(3,(Number(value)/max)*100):0;
       bar.style.cssText='width:min(30px,38%);height:'+height+'%;min-height:'+(value>0?'3px':'0')+';background:'+color+';border-radius:6px 6px 2px 2px;transition:height .35s ease;';
