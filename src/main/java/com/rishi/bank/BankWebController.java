@@ -118,6 +118,9 @@ public class BankWebController {
             model.addAttribute("accounts", bank.allAccounts());
             model.addAttribute("recentTransactions", bank.recentAdminTransactions(25));
             model.addAttribute("scheduledTransfers", bank.allScheduledTransfers());
+            model.addAttribute("adminVirtualCards", bank.allVirtualCards());
+            model.addAttribute("adminSavingsGoals", bank.allSavingsGoals());
+            model.addAttribute("adminBudgets", bank.allMonthlyBudgets());
             return "admin";
         } catch (Exception e) {
             model.addAttribute("adminEmail", session.getAttribute("adminEmail"));
@@ -129,6 +132,9 @@ public class BankWebController {
             model.addAttribute("accounts", java.util.List.of());
             model.addAttribute("recentTransactions", java.util.List.of());
             model.addAttribute("scheduledTransfers", java.util.List.of());
+            model.addAttribute("adminVirtualCards", java.util.List.of());
+            model.addAttribute("adminSavingsGoals", java.util.List.of());
+            model.addAttribute("adminBudgets", java.util.List.of());
             model.addAttribute("adminError", "Unable to load admin data. Check the database connection.");
             return "admin";
         }
@@ -143,6 +149,15 @@ public class BankWebController {
             flash.addFlashAttribute("success", "Account status updated.");
         } catch (Exception e) { flash.addFlashAttribute("error", safeMessage(e)); }
         return "redirect:/admin";
+    }
+
+
+    @PostMapping("/admin/card/status")
+    public String adminCardStatus(@RequestParam long id,@RequestParam String status,HttpSession session,RedirectAttributes flash) {
+        if (!Boolean.TRUE.equals(session.getAttribute("isAdmin"))) return "redirect:/";
+        try { bank.adminSetVirtualCardStatus(id,status); flash.addFlashAttribute("success","Virtual card status updated."); }
+        catch(Exception e) { flash.addFlashAttribute("error",safeMessage(e)); }
+        return "redirect:/admin#products";
     }
 
     @PostMapping("/admin/account/adjust")
