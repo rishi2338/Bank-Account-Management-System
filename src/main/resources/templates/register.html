@@ -6,6 +6,7 @@
 <main class="single-layout"><section class="panel auth-panel wide"><p class="eyebrow">GET STARTED</p><h1>Create your account</h1><p class="muted">Enter your details to set up an account in this application. Use test information only.</p>
 <div class="alert error" th:if="${error}" th:text="${error}"></div>
 <form method="post" th:action="@{/register}" class="stack">
+<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 <label>TEST PROFILE NAME<input name="name" required minlength="2" maxlength="120" autocomplete="name" placeholder="Your full name"></label>
 <label>TEST EMAIL ADDRESS<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@example.com"></label>
 <label>CREATE TEST PASSWORD<input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></label>
