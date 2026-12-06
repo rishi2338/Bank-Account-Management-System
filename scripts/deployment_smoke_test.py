@@ -81,6 +81,14 @@ def main():
     )
     assert status == 200
 
+    status, rejected_login = app.post_form(
+        "/login",
+        {"email": "smoke-test@example.test", "password": "deliberately-wrong"},
+        "/",
+    )
+    assert status == 200
+    assert "incorrect" in rejected_login.lower(), "Invalid credentials were not rejected"
+
     status, dashboard = app.post_form(
         "/login",
         {"email": "smoke-test@example.test", "password": "SmokeTest-Only-2026"},
