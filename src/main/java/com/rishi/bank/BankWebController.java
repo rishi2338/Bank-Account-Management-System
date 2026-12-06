@@ -94,6 +94,9 @@ public class BankWebController {
             model.addAttribute("beneficiaries", bank.beneficiaries(account.number()));
             model.addAttribute("scheduledTransfers", bank.scheduledTransfers(account.number()));
             model.addAttribute("friends", bank.friends(account.number()));
+            model.addAttribute("virtualCards", bank.virtualCards(account.number()));
+            model.addAttribute("savingsGoals", bank.savingsGoals(account.number()));
+            model.addAttribute("budgets", bank.monthlyBudgets(account.number()));
             addCashflowChart(model, all);
             return "dashboard";
         } catch (Exception e) {
@@ -191,6 +194,64 @@ public class BankWebController {
     public String removeFriend(@RequestParam long id,HttpSession session,RedirectAttributes flash) {
         BankService.Account account=current(session);if(account==null)return "redirect:/";
         try{bank.removeFriend(account.number(),id);flash.addFlashAttribute("success","Friend removed from your list.");}
+        catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}
+        return "redirect:/dashboard";
+    }
+
+
+    @PostMapping("/cards/create")
+    public String createVirtualCard(@RequestParam String nickname,@RequestParam double monthlyLimit,HttpSession session,RedirectAttributes flash) {
+        BankService.Account account=current(session);if(account==null)return "redirect:/";
+        try{bank.createVirtualCard(account.number(),nickname,monthlyLimit);flash.addFlashAttribute("success","Virtual card created.");}
+        catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}
+        return "redirect:/dashboard";
+    }
+    @PostMapping("/cards/status")
+    public String virtualCardStatus(@RequestParam long id,@RequestParam String status,HttpSession session,RedirectAttributes flash) {
+        BankService.Account account=current(session);if(account==null)return "redirect:/";
+        try{bank.setVirtualCardStatus(account.number(),id,status);flash.addFlashAttribute("success","Virtual card status updated.");}
+        catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}
+        return "redirect:/dashboard";
+    }
+    @PostMapping("/cards/limit")
+    public String virtualCardLimit(@RequestParam long id,@RequestParam double monthlyLimit,HttpSession session,RedirectAttributes flash) {
+        BankService.Account account=current(session);if(account==null)return "redirect:/";
+        try{bank.updateVirtualCardLimit(account.number(),id,monthlyLimit);flash.addFlashAttribute("success","Virtual card spending limit updated.");}
+        catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}
+        return "redirect:/dashboard";
+    }
+    @PostMapping("/savings/create")
+    public String createSavingsGoal(@RequestParam String title,@RequestParam double targetAmount,HttpSession session,RedirectAttributes flash) {
+        BankService.Account account=current(session);if(account==null)return "redirect:/";
+        try{bank.createSavingsGoal(account.number(),title,targetAmount);flash.addFlashAttribute("success","Savings goal created.");}
+        catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}
+        return "redirect:/dashboard";
+    }
+    @PostMapping("/savings/contribute")
+    public String contributeSavings(@RequestParam long id,@RequestParam double amount,HttpSession session,RedirectAttributes flash) {
+        BankService.Account account=current(session);if(account==null)return "redirect:/";
+        try{bank.contributeToSavingsGoal(account.number(),id,amount);flash.addFlashAttribute("success","Funds moved from your available balance into the savings goal.");}
+        catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}
+        return "redirect:/dashboard";
+    }
+    @PostMapping("/savings/withdraw")
+    public String withdrawSavings(@RequestParam long id,@RequestParam double amount,HttpSession session,RedirectAttributes flash) {
+        BankService.Account account=current(session);if(account==null)return "redirect:/";
+        try{bank.withdrawFromSavingsGoal(account.number(),id,amount);flash.addFlashAttribute("success","Savings returned to your available balance.");}
+        catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}
+        return "redirect:/dashboard";
+    }
+    @PostMapping("/savings/delete")
+    public String deleteSavings(@RequestParam long id,HttpSession session,RedirectAttributes flash) {
+        BankService.Account account=current(session);if(account==null)return "redirect:/";
+        try{bank.deleteSavingsGoal(account.number(),id);flash.addFlashAttribute("success","Savings goal closed and remaining funds returned to your balance.");}
+        catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}
+        return "redirect:/dashboard";
+    }
+    @PostMapping("/budgets/save")
+    public String saveBudget(@RequestParam String category,@RequestParam double monthlyLimit,HttpSession session,RedirectAttributes flash) {
+        BankService.Account account=current(session);if(account==null)return "redirect:/";
+        try{bank.saveMonthlyBudget(account.number(),category,monthlyLimit);flash.addFlashAttribute("success","Monthly budget saved.");}
         catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}
         return "redirect:/dashboard";
     }
