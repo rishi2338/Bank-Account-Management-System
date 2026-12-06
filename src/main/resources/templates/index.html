@@ -1,21 +1,21 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Account Portal Account Portal Demo | Account Management Coursework</title><link rel="stylesheet" th:href="@{/css/bank.css}"></head>
+<title>Account Portal | Account Management</title><link rel="stylesheet" th:href="@{/css/bank.css}"></head>
 <body>
-<div class="project-disclaimer" role="note"><strong>DEMO ENVIRONMENT</strong><span>Not a real bank or financial service. Never enter real passwords, personal details, or payment information. No real money is held or transferred.</span></div>
-<header class="topbar"><a class="brand" href="/">ACCOUNT<span>PORTAL</span></a><span class="topnote">ACCOUNT MANAGEMENT DEMO</span></header>
+
+<header class="topbar"><a class="brand" href="/">ACCOUNT<span>PORTAL</span></a><span class="topnote">ACCOUNT MANAGEMENT</span></header>
 <main class="auth-layout">
-<section class="hero-copy"><p class="eyebrow">ACCOUNT PORTAL · DEMO</p><h1>A banking system.<br><em>Built for learning.</em></h1><p class="lead">An academic software project demonstrating account management workflows. It does not provide real banking services.</p><div class="trust-line"><span></span> Educational software · No real financial services</div></section>
-<section class="panel auth-panel"><p class="eyebrow">DEMO ACCOUNT ACCESS</p><h2>Account sign-in</h2><p class="muted">Use a test email and test password created only for this coursework demo. Do not reuse credentials from any other service.</p>
+<section class="hero-copy"><p class="eyebrow">ACCOUNT PORTAL</p><h1>Your account.<br><em>All in one place.</em></h1><p class="lead">A modern account management experience with a clear overview of balances, activity and account tools.</p></section>
+<section class="panel auth-panel"><p class="eyebrow">SECURE ACCOUNT ACCESS</p><h2>Account sign-in</h2><p class="muted">Sign in using the email address and password registered for this application. Do not reuse passwords from other services.</p>
 <div class="alert success" th:if="${success}" th:text="${success}"></div><div class="alert error" th:if="${error}" th:text="${error}"></div>
 <form method="post" th:action="@{/login}" class="stack">
 <label>TEST EMAIL ADDRESS<input name="email" type="email" autocomplete="username" required maxlength="254" placeholder="name@example.com"></label>
 <label>TEST PASSWORD<input name="password" type="password" autocomplete="current-password" required maxlength="72" placeholder="Enter your password"></label>
 <button class="button primary" type="submit">Sign in <span>→</span></button>
 </form>
-<div class="form-foot">Need a test profile? <a href="/register">Create a demo profile</a></div>
-<p class="demo-note">Demo banking application. Do not use real financial credentials or funds.</p>
+<div class="form-foot">New here? <a href="/register">Create an account</a></div>
+<p class="demo-note">Software project only. It does not provide real banking services or process real funds. Use test information only.</p>
 </section></main>
-<footer class="footer">ACCOUNT PORTAL <span>·</span> ACCOUNT MANAGEMENT DEMO</footer>
+<footer class="footer">ACCOUNT PORTAL <span>·</span> ACCOUNT MANAGEMENT</footer>
 </body></html>
