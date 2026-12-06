@@ -556,3 +556,20 @@ body.admin-body{
  .activity-footer .button{flex:1}
  .admin-table-panel .section-head{align-items:flex-start;flex-direction:column}
 }
+
+/* Beneficiary and scheduled-payment workspace */
+.feature-panel{padding:24px;margin-top:18px;border:1px solid #a9bfd82b;border-radius:4px;background:linear-gradient(145deg,#14243a,#0c1929)}
+.feature-form{display:grid;grid-template-columns:1fr 1.2fr auto;gap:10px;margin:18px 0}
+.feature-form input,.feature-form select{min-width:0;width:100%;padding:12px 13px;background:#091728;border:1px solid #536a84;border-radius:3px;color:#edf2f8;font:inherit;font-size:11px}
+.feature-form input:focus,.feature-form select:focus{outline:0;border-color:#a9bfd8;box-shadow:0 0 0 3px #a9bfd81b}
+.schedule-form{grid-template-columns:1.2fr .8fr .9fr 1.2fr auto}
+.feature-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 2px;border-top:1px solid #a9bfd81c}
+.feature-row>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.feature-row strong{font-size:12px;color:#e7eef7;font-weight:500}
+.feature-row small{font-size:10px;color:#91a5bd}
+.text-button{background:transparent;border:0;color:#a9bfd8;font:inherit;font-size:10px;cursor:pointer;padding:8px}
+.text-button:hover{color:#edf2f8;text-decoration:underline}
+.feature-note{font-size:10px;line-height:1.7;color:#91a5bd;margin-top:14px;padding-top:12px;border-top:1px solid #a9bfd81c}
+.feature-form button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:900px){.schedule-form{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.feature-form,.schedule-form{grid-template-columns:1fr}.feature-panel{padding:18px}}
