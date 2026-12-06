@@ -6,6 +6,8 @@ public final class Database {
     private Database() {}
 
     private static boolean useTiDb() {
+        String direct = System.getenv("DB_URL");
+        if (direct != null && direct.startsWith("jdbc:mysql:")) return true;
         return System.getenv("TIDB_HOST") != null && !System.getenv("TIDB_HOST").isBlank();
     }
 
@@ -41,8 +43,11 @@ public final class Database {
             }
             return connection;
         }
-        String user = required("TIDB_USER");
-        String password = required("TIDB_PASSWORD");
+        String user = env("TIDB_USER", env("DB_USERNAME", ""));
+        String password = env("TIDB_PASSWORD", env("DB_PASSWORD", ""));
+        if (user.isBlank() || password.isBlank()) {
+            throw new IllegalStateException("Set TIDB_USER and TIDB_PASSWORD in the environment.");
+        }
         return DriverManager.getConnection(url, user, password);
     }
 
