@@ -1,8 +1,9 @@
 (() => {
   const root = document.documentElement;
   const storageKey = 'northstar-theme';
-  let saved = 'dark';
-  try { saved = localStorage.getItem(storageKey) || 'dark'; } catch (_) {}
+  let saved = null;
+  try { saved = localStorage.getItem(storageKey); } catch (_) {}
+  if (!saved) saved = document.body?.classList.contains('admin-body') ? 'light' : 'dark';
   const apply = theme => {
     const value = theme === 'light' ? 'light' : 'dark';
     root.dataset.theme = value;
