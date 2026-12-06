@@ -193,10 +193,10 @@ public class BankWebController {
         if (account == null) { response.setStatus(401); return "Sign in required"; }
         try {
             response.setHeader("Content-Disposition", "attachment; filename=northstar-account-statement.csv");
-            StringBuilder out = new StringBuilder("Transaction ID,Date,Type,Description,Amount (INR)\\n");
+            StringBuilder out = new StringBuilder("Transaction ID,Date,Type,Description,Amount (INR)\n");
             for (BankService.Transaction tx : bank.history(account.number())) {
-                String note = tx.note() == null ? "" : tx.note().replace("\\", "\\\\").replace("\\\"", "\\\"\\\"").replace("\\n", " ");
-                out.append(tx.id()).append(",\\\"").append(tx.date()).append("\\",").append(tx.type()).append(",\\\"").append(note).append("\\",").append(String.format(java.util.Locale.US, "%.2f", tx.amount())).append("\\n");
+                String note = tx.note() == null ? "" : tx.note().replace("\\\"", "\\\"\\\"").replace("\\r", " ").replace("\\n", " ");
+                out.append(tx.id()).append(",\\\"").append(tx.date()).append("\\",").append(tx.type()).append(",\\\"").append(note).append("\\",").append(String.format(java.util.Locale.US, "%.2f", tx.amount())).append("\n");
             }
             return out.toString();
         } catch (Exception e) { response.setStatus(500); return "Unable to generate statement"; }
