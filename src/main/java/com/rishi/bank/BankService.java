@@ -129,6 +129,12 @@ public class BankService {
             c.commit();
         }
     }
+    public boolean isAccountActive(String number) throws SQLException {
+        try (Connection c=Database.connect(); PreparedStatement p=c.prepareStatement("SELECT account_status FROM accounts WHERE account_no=?")) {
+            p.setString(1,number);
+            try(ResultSet r=p.executeQuery()){ return r.next() && "ACTIVE".equalsIgnoreCase(r.getString(1)); }
+        }
+    }
     public double balance(String number) throws SQLException {
         try (Connection c = Database.connect(); PreparedStatement p = c.prepareStatement("SELECT balance FROM accounts WHERE account_no=?")) {
             p.setString(1, number); try (ResultSet r = p.executeQuery()) {
