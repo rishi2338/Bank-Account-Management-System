@@ -15,11 +15,11 @@
   <span id="friendVisibleCount" class="people-visible" th:text="${friends.size()} + ' CONTACTS'">0 CONTACTS</span>
  </div>
  <div class="people-add">
-  <div class="people-add-copy"><strong>Add someone you trust</strong><small>Save an active account for faster transfers.</small></div>
+  <div class="people-add-copy"><strong>Add someone you trust</strong><small>Find an active customer using their registered name and email.</small></div>
   <form class="feature-form friends-form" method="post" th:action="@{/friends/add}">
    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-   <input name="displayName" minlength="2" maxlength="80" placeholder="Contact name" aria-label="Contact name" required>
-   <input name="friendAccount" inputmode="numeric" pattern="[0-9]{10,15}" maxlength="15" placeholder="Account number" aria-label="Friend's account number" required>
+   <input name="displayName" minlength="2" maxlength="80" autocomplete="name" placeholder="Friend’s full name" aria-label="Friend’s full name" required>
+   <input name="friendEmail" type="email" maxlength="254" autocomplete="email" placeholder="Friend’s registered email" aria-label="Friend’s registered email" required>
    <button class="button small" type="submit">＋ Add contact</button>
   </form>
  </div>
