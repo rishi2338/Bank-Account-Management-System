@@ -8,6 +8,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDate;
+import java.time.YearMonth;
 
 public class BankService {
     public record Account(String number, String holder, double balance) {}
@@ -17,6 +18,14 @@ public class BankService {
     public record Beneficiary(long id, String nickname, String accountNumber) {}
     public record Friend(long id, String displayName, String accountNumber, String holderName) {}
     public record ScheduledTransfer(long id, String ownerAccount, String ownerName, String beneficiaryName, String recipientAccount, double amount, String scheduledDate, String note, String status) {}
+    public record VirtualCard(long id, String nickname, String lastFour, double monthlyLimit, String status, String createdAt) {}
+    public record SavingsGoal(long id, String title, double targetAmount, double savedAmount, String createdAt) {
+        public double progress() { return targetAmount <= 0 ? 0 : Math.min(100, savedAmount * 100.0 / targetAmount); }
+    }
+    public record Budget(String category, double monthlyLimit, double spent) {
+        public double remaining() { return Math.max(0, monthlyLimit - spent); }
+        public double progress() { return monthlyLimit <= 0 ? 0 : Math.min(100, spent * 100.0 / monthlyLimit); }
+    }
     private final SecureRandom random = new SecureRandom();
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
@@ -299,6 +308,132 @@ public class BankService {
         }
     }
 
+
+    public List<VirtualCard> virtualCards(String owner) throws SQLException {
+        List<VirtualCard> rows=new ArrayList<>();
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("SELECT id,nickname,last_four,monthly_limit,status,created_at FROM virtual_cards WHERE owner_account=? ORDER BY id DESC")) {
+            p.setString(1,owner);
+            try(ResultSet r=p.executeQuery()){while(r.next())rows.add(new VirtualCard(r.getLong(1),r.getString(2),r.getString(3),r.getDouble(4),r.getString(5),r.getString(6)));}
+        }
+        return rows;
+    }
+    public void createVirtualCard(String owner,String nickname,double monthlyLimit)throws SQLException {
+        String label=nickname==null?"":nickname.trim();
+        validateAmount(monthlyLimit);
+        if(label.length()<2||label.length()>60)throw new IllegalArgumentException("Card name must be 2 to 60 characters.");
+        try(Connection c=Database.connect()) {
+            try(PreparedStatement count=c.prepareStatement("SELECT COUNT(*) FROM virtual_cards WHERE owner_account=?")) {
+                count.setString(1,owner);try(ResultSet r=count.executeQuery()){if(r.next()&&r.getInt(1)>=3)throw new IllegalArgumentException("You can create up to three virtual cards.");}
+            }
+            String lastFour=String.format(java.util.Locale.ROOT,"%04d",random.nextInt(10000));
+            try(PreparedStatement p=c.prepareStatement("INSERT INTO virtual_cards(owner_account,nickname,last_four,monthly_limit,status) VALUES(?,?,?,?, 'ACTIVE')")) {
+                p.setString(1,owner);p.setString(2,label);p.setString(3,lastFour);p.setDouble(4,monthlyLimit);p.executeUpdate();
+            }
+        }
+    }
+    public void setVirtualCardStatus(String owner,long id,String status)throws SQLException {
+        if(!"ACTIVE".equals(status)&&!"FROZEN".equals(status))throw new IllegalArgumentException("Choose a valid card status.");
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("UPDATE virtual_cards SET status=? WHERE owner_account=? AND id=?")) {
+            p.setString(1,status);p.setString(2,owner);p.setLong(3,id);
+            if(p.executeUpdate()!=1)throw new IllegalArgumentException("Virtual card not found.");
+        }
+    }
+    public void updateVirtualCardLimit(String owner,long id,double limit)throws SQLException {
+        validateAmount(limit);
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("UPDATE virtual_cards SET monthly_limit=? WHERE owner_account=? AND id=?")) {
+            p.setDouble(1,limit);p.setString(2,owner);p.setLong(3,id);
+            if(p.executeUpdate()!=1)throw new IllegalArgumentException("Virtual card not found.");
+        }
+    }
+    public List<SavingsGoal> savingsGoals(String owner)throws SQLException {
+        List<SavingsGoal> rows=new ArrayList<>();
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("SELECT id,title,target_amount,saved_amount,created_at FROM savings_goals WHERE owner_account=? ORDER BY id DESC")) {
+            p.setString(1,owner);try(ResultSet r=p.executeQuery()){while(r.next())rows.add(new SavingsGoal(r.getLong(1),r.getString(2),r.getDouble(3),r.getDouble(4),r.getString(5)));}
+        }
+        return rows;
+    }
+    public void createSavingsGoal(String owner,String title,double target)throws SQLException {
+        String name=title==null?"":title.trim();validateAmount(target);
+        if(name.length()<2||name.length()>60)throw new IllegalArgumentException("Goal name must be 2 to 60 characters.");
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("INSERT INTO savings_goals(owner_account,title,target_amount,saved_amount) VALUES(?,?,?,0)")) {
+            p.setString(1,owner);p.setString(2,name);p.setDouble(3,target);p.executeUpdate();
+        }
+    }
+    public void contributeToSavingsGoal(String owner,long id,double amount)throws SQLException {
+        validateAmount(amount);
+        try(Connection c=Database.connect()) {
+            c.setAutoCommit(false);
+            try(PreparedStatement goal=c.prepareStatement("UPDATE savings_goals SET saved_amount=saved_amount+? WHERE owner_account=? AND id=? AND saved_amount+?<=target_amount")) {
+                goal.setDouble(1,amount);goal.setString(2,owner);goal.setLong(3,id);goal.setDouble(4,amount);
+                if(goal.executeUpdate()!=1)throw new IllegalArgumentException("Goal not found or contribution exceeds the remaining target.");
+            }
+            try(PreparedStatement debit=c.prepareStatement("UPDATE accounts SET balance=balance-? WHERE account_no=? AND account_status='ACTIVE' AND balance>=?")) {
+                debit.setDouble(1,amount);debit.setString(2,owner);debit.setDouble(3,amount);
+                if(debit.executeUpdate()!=1)throw new IllegalArgumentException("Insufficient available balance.");
+            }
+            addTransaction(c,owner,"SAVINGS_ADD",amount,"Contribution to savings goal");
+            c.commit();
+        }
+    }
+    public void withdrawFromSavingsGoal(String owner,long id,double amount)throws SQLException {
+        validateAmount(amount);
+        try(Connection c=Database.connect()) {
+            c.setAutoCommit(false);
+            try(PreparedStatement goal=c.prepareStatement("UPDATE savings_goals SET saved_amount=saved_amount-? WHERE owner_account=? AND id=? AND saved_amount>=?")) {
+                goal.setDouble(1,amount);goal.setString(2,owner);goal.setLong(3,id);goal.setDouble(4,amount);
+                if(goal.executeUpdate()!=1)throw new IllegalArgumentException("Goal not found or withdrawal exceeds the saved amount.");
+            }
+            try(PreparedStatement credit=c.prepareStatement("UPDATE accounts SET balance=balance+? WHERE account_no=? AND account_status='ACTIVE'")) {
+                credit.setDouble(1,amount);credit.setString(2,owner);
+                if(credit.executeUpdate()!=1)throw new IllegalArgumentException("Account is unavailable.");
+            }
+            addTransaction(c,owner,"SAVINGS_RELEASE",amount,"Funds released from savings goal");
+            c.commit();
+        }
+    }
+    public void deleteSavingsGoal(String owner,long id)throws SQLException {
+        try(Connection c=Database.connect()) {
+            c.setAutoCommit(false);
+            double saved;
+            try(PreparedStatement p=c.prepareStatement("SELECT saved_amount FROM savings_goals WHERE owner_account=? AND id=?")) {
+                p.setString(1,owner);p.setLong(2,id);try(ResultSet r=p.executeQuery()){if(!r.next())throw new IllegalArgumentException("Savings goal not found.");saved=r.getDouble(1);}
+            }
+            if(saved>0) {
+                try(PreparedStatement p=c.prepareStatement("UPDATE accounts SET balance=balance+? WHERE account_no=? AND account_status='ACTIVE'")) {p.setDouble(1,saved);p.setString(2,owner);if(p.executeUpdate()!=1)throw new IllegalArgumentException("Account is unavailable.");}
+                addTransaction(c,owner,"SAVINGS_RELEASE",saved,"Remaining funds returned when savings goal was closed");
+            }
+            try(PreparedStatement p=c.prepareStatement("DELETE FROM savings_goals WHERE owner_account=? AND id=?")) {p.setString(1,owner);p.setLong(2,id);p.executeUpdate();}
+            c.commit();
+        }
+    }
+    public void saveMonthlyBudget(String owner,String category,double limit)throws SQLException {
+        validateAmount(limit);
+        String key=category==null?"":category.trim().toUpperCase(java.util.Locale.ROOT);
+        if(!List.of("WITHDRAWALS","TRANSFERS","OTHER").contains(key))throw new IllegalArgumentException("Choose a valid budget category.");
+        String sql=Database.connect().getMetaData().getDatabaseProductName().toLowerCase(java.util.Locale.ROOT).contains("sqlite")
+                ? "INSERT INTO monthly_budgets(owner_account,category,monthly_limit) VALUES(?,?,?) ON CONFLICT(owner_account,category) DO UPDATE SET monthly_limit=excluded.monthly_limit"
+                : "INSERT INTO monthly_budgets(owner_account,category,monthly_limit) VALUES(?,?,?) ON DUPLICATE KEY UPDATE monthly_limit=VALUES(monthly_limit)";
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement(sql)) {
+            p.setString(1,owner);p.setString(2,key);p.setDouble(3,limit);p.executeUpdate();
+        }
+    }
+    public List<Budget> monthlyBudgets(String owner)throws SQLException {
+        List<Budget> rows=new ArrayList<>();
+        String start=YearMonth.now().atDay(1).toString();
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("SELECT category,monthly_limit FROM monthly_budgets WHERE owner_account=? ORDER BY category")) {
+            p.setString(1,owner);
+            try(ResultSet r=p.executeQuery()){while(r.next()) {
+                String category=r.getString(1);double limit=r.getDouble(2);
+                String types=switch(category){case "WITHDRAWALS"->"type='WITHDRAWAL'";case "TRANSFERS"->"type='TRANSFER_OUT'";default->"type='ADMIN_DEBIT'";};
+                double spent=0;
+                try(PreparedStatement q=c.prepareStatement("SELECT COALESCE(SUM(amount),0) FROM transactions WHERE account_no=? AND created_at>=? AND "+types)) {
+                    q.setString(1,owner);q.setString(2,start);try(ResultSet sum=q.executeQuery()){if(sum.next())spent=sum.getDouble(1);}
+                }
+                rows.add(new Budget(category,limit,spent));
+            }}
+        }
+        return rows;
+    }
     private void validateAmount(double amount) {
         if (!Double.isFinite(amount) || amount <= 0) throw new IllegalArgumentException("Amount must be greater than zero.");
     }
