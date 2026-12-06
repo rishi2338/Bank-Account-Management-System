@@ -76,6 +76,81 @@
  <p class="feature-note">Instructions remain pending for administrator processing in this academic simulation. Funds are not moved automatically.</p>
 </section>
 
+
+<section class="panel finance-feature-panel">
+ <div class="section-head"><div><p class="eyebrow">PAYMENT CONTROLS</p><h2>Virtual debit cards</h2><p class="muted">Create up to three simulated cards, set monthly limits and freeze a card instantly.</p></div><span class="admin-count" th:text="${virtualCards.size()} + ' / 3 CARDS'">0 / 3 CARDS</span></div>
+ <form class="feature-form card-create-form" method="post" th:action="@{/cards/create}">
+  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+  <input name="nickname" minlength="2" maxlength="60" placeholder="Card name (e.g. Online shopping)" aria-label="Card name" required>
+  <input name="monthlyLimit" type="number" min="1" max="10000000" step="0.01" placeholder="Monthly limit ₹" aria-label="Monthly card limit" required>
+  <button class="button small" type="submit" th:disabled="${virtualCards.size() >= 3}">＋ Create virtual card</button>
+ </form>
+ <div class="virtual-card-grid" th:if="${!#lists.isEmpty(virtualCards)}">
+  <article class="virtual-card-item" th:each="card,stat : ${virtualCards}">
+   <div class="virtual-card-face">
+    <div class="virtual-card-top"><span>NORTHSTAR <small>VIRTUAL</small></span><span class="virtual-card-chip"></span></div>
+    <div class="virtual-card-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; <span th:text="${card.lastFour()}">0000</span></div>
+    <div class="virtual-card-bottom"><span th:text="${card.nickname()}">Online purchases</span><span>DEBIT</span></div>
+   </div>
+   <div class="virtual-card-details">
+    <div><span>MONTHLY SPENDING LIMIT</span><strong th:text="|₹${#numbers.formatDecimal(card.monthlyLimit(),1,'COMMA',2,'POINT')}|">₹0.00</strong></div>
+    <span class="card-status" th:classappend="${card.status() == 'ACTIVE' ? ' card-active' : ' card-frozen'}" th:text="${card.status()}">ACTIVE</span>
+   </div>
+   <div class="virtual-card-actions">
+    <form method="post" th:action="@{/cards/status}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="id" th:value="${card.id()}"><input type="hidden" name="status" th:value="${card.status() == 'ACTIVE' ? 'FROZEN' : 'ACTIVE'}"><button class="text-button" type="submit" th:text="${card.status() == 'ACTIVE' ? 'Freeze card' : 'Unfreeze card'}">Freeze card</button></form>
+    <form class="card-limit-form" method="post" th:action="@{/cards/limit}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="id" th:value="${card.id()}"><input name="monthlyLimit" type="number" min="1" max="10000000" step="0.01" th:value="${card.monthlyLimit()}" aria-label="New monthly card limit" required><button class="text-button" type="submit">Update limit</button></form>
+   </div>
+  </article>
+ </div>
+ <div class="feature-empty" th:if="${#lists.isEmpty(virtualCards)}">No virtual cards yet. Create one for a dedicated spending purpose.</div>
+ <p class="feature-note">These are simulated cards for this academic project. They do not contain real payment credentials and cannot be used on payment networks.</p>
+</section>
+
+<section class="panel finance-feature-panel savings-budget-panel">
+ <div class="section-head"><div><p class="eyebrow">PERSONAL FINANCE</p><h2>Savings goals & monthly budgets</h2><p class="muted">Set a target, move money into a savings pocket and keep monthly spending in view.</p></div></div>
+ <div class="finance-columns">
+  <div class="finance-column">
+   <div class="finance-subhead"><div><h3>Your savings goals</h3><p class="muted">Funds are reserved from your available balance.</p></div></div>
+   <form class="feature-form savings-create-form" method="post" th:action="@{/savings/create}">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    <input name="title" minlength="2" maxlength="60" placeholder="Goal name (e.g. New laptop)" aria-label="Savings goal name" required>
+    <input name="targetAmount" type="number" min="1" max="10000000" step="0.01" placeholder="Target ₹" aria-label="Savings target amount" required>
+    <button class="button small" type="submit">Create goal</button>
+   </form>
+   <div class="goal-list" th:if="${!#lists.isEmpty(savingsGoals)}">
+    <article class="goal-card" th:each="goal : ${savingsGoals}">
+     <div class="goal-top"><div><strong th:text="${goal.title()}">New laptop</strong><small th:text="|₹${#numbers.formatDecimal(goal.savedAmount(),1,'COMMA',2,'POINT')} saved of ₹${#numbers.formatDecimal(goal.targetAmount(),1,'COMMA',2,'POINT')}|">₹0 saved</small></div><b th:text="| ${#numbers.formatDecimal(goal.progress(),1,0)}%|">0%</b></div>
+     <div class="goal-progress"><span th:style="|width:${goal.progress()}%|"></span></div>
+     <div class="goal-actions">
+      <form method="post" th:action="@{/savings/contribute}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="id" th:value="${goal.id()}"><input name="amount" type="number" min="0.01" max="10000000" step="0.01" placeholder="Add ₹" aria-label="Contribution amount" required><button class="button small" type="submit">Add funds</button></form>
+      <form method="post" th:action="@{/savings/withdraw}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="id" th:value="${goal.id()}"><input name="amount" type="number" min="0.01" max="10000000" step="0.01" placeholder="Release ₹" aria-label="Release savings amount" required><button class="button small secondary" type="submit">Release</button></form>
+      <form method="post" th:action="@{/savings/delete}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="id" th:value="${goal.id()}"><button class="text-button" type="submit">Close goal</button></form>
+     </div>
+    </article>
+   </div>
+   <div class="feature-empty" th:if="${#lists.isEmpty(savingsGoals)}">Create your first savings goal to start setting money aside.</div>
+  </div>
+  <div class="finance-column budget-column">
+   <div class="finance-subhead"><div><h3>Monthly spending budgets</h3><p class="muted">Tracked from your account ledger for the current month.</p></div></div>
+   <form class="feature-form budget-create-form" method="post" th:action="@{/budgets/save}">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    <select name="category" aria-label="Budget category" required><option value="WITHDRAWALS">Cash withdrawals</option><option value="TRANSFERS">Outgoing transfers</option><option value="OTHER">Other account debits</option></select>
+    <input name="monthlyLimit" type="number" min="1" max="10000000" step="0.01" placeholder="Monthly limit ₹" aria-label="Monthly budget limit" required>
+    <button class="button small" type="submit">Save budget</button>
+   </form>
+   <div class="budget-list" th:if="${!#lists.isEmpty(budgets)}">
+    <article class="budget-card" th:each="budget : ${budgets}">
+     <div class="budget-top"><div><strong th:text="${budget.category() == 'WITHDRAWALS' ? 'Cash withdrawals' : (budget.category() == 'TRANSFERS' ? 'Outgoing transfers' : 'Other account debits')}">Cash withdrawals</strong><small th:text="|₹${#numbers.formatDecimal(budget.spent(),1,'COMMA',2,'POINT')} spent of ₹${#numbers.formatDecimal(budget.monthlyLimit(),1,'COMMA',2,'POINT')}|">₹0 spent</small></div><b th:classappend="${budget.spent() > budget.monthlyLimit() ? ' budget-over' : ''}" th:text="|₹${#numbers.formatDecimal(budget.remaining(),1,'COMMA',2,'POINT')} left|">₹0 left</b></div>
+     <div class="budget-progress"><span th:classappend="${budget.spent() > budget.monthlyLimit() ? ' budget-over-track' : ''}" th:style="|width:${budget.progress()}%|"></span></div>
+     <form class="budget-update-form" method="post" th:action="@{/budgets/save}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="category" th:value="${budget.category()}"><input name="monthlyLimit" type="number" min="1" max="10000000" step="0.01" th:value="${budget.monthlyLimit()}" aria-label="Update monthly budget" required><button class="text-button" type="submit">Update limit</button></form>
+    </article>
+   </div>
+   <div class="feature-empty" th:if="${#lists.isEmpty(budgets)}">Set a monthly limit to start tracking your spending against a budget.</div>
+   <p class="feature-note">Budget totals use recorded withdrawals, outgoing transfers and administrator debits in the current calendar month.</p>
+  </div>
+ </div>
+</section>
+
 <section class="analytics-panel panel"><div class="section-head"><div><h2>Your cash flow</h2><p class="muted">A six-month view of incoming and outgoing activity.</p></div><span class="chart-key"><i></i> Credits <i class="debit-key"></i> Debits</span></div>
 <div class="cashflow-chart" role="img" aria-label="Monthly credits and debits for the last six months">
 <div class="cashflow-month" th:each="month : ${chartMonths}"><div class="cashflow-bars">
