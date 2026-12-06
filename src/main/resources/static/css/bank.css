@@ -898,3 +898,27 @@ body.admin-body{
  .customer-body .savings-create-form button,.customer-body .budget-create-form button{grid-column:auto}
 }
 @media(prefers-reduced-motion:reduce){.customer-body .goal-progress span,.customer-body .budget-progress span{transition:none}}
+
+
+/* Admin finance product oversight */
+.admin-body .admin-products-panel{padding:25px 26px}
+.admin-body .admin-products-panel>.section-head h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:25px;color:#e8eef5}
+.admin-body .admin-product-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 22px}
+.admin-body .admin-product-metrics article{display:grid;gap:7px;padding:16px;border:1px solid #9eb4cb26;border-radius:5px;background:linear-gradient(145deg,#13283d,#0c1c2d)}
+.admin-body .admin-product-metrics article>span{color:#9bb0c5;font-size:8px;letter-spacing:1.3px}
+.admin-body .admin-product-metrics article>strong{color:#edf2f7;font-family:Georgia,"Times New Roman",serif;font-size:27px;font-weight:400}
+.admin-body .admin-product-metrics article>small{color:#8da2b8;font-size:9px}
+.admin-body .admin-product-block{margin-top:17px;padding:18px;border:1px solid #9eb4cb24;border-radius:5px;background:#0d1d2d}
+.admin-body .admin-product-block>.section-head{margin-bottom:13px}
+.admin-body .admin-product-block .section-head h3{margin:0;color:#e7edf4;font-family:Georgia,"Times New Roman",serif;font-size:19px;font-weight:400}
+.admin-body .admin-product-block .section-head p{margin:5px 0 0;font-size:9px}
+.admin-body .admin-product-block .table-wrap{overflow-x:auto}
+.admin-body .admin-product-block table{width:100%;border-collapse:collapse;min-width:700px}
+.admin-body .admin-product-block th{padding:11px 10px;border-bottom:1px solid #9eb4cb2a;color:#91a7bd;font-size:8px;letter-spacing:1px;text-align:left;white-space:nowrap}
+.admin-body .admin-product-block td{padding:12px 10px;border-bottom:1px solid #9eb4cb17;color:#d7e1eb;font-size:10px}
+.admin-body .admin-product-block tr:last-child td{border-bottom:0}
+.admin-body .admin-product-block .right{text-align:right}
+.admin-body .admin-goal-progress{display:inline-block;vertical-align:middle;width:80px;height:5px;margin-right:7px;overflow:hidden;border-radius:5px;background:#9eb4cb20}
+.admin-body .admin-goal-progress span{display:block;height:100%;background:linear-gradient(90deg,#91a9c1,#d7e2ed)}
+.admin-body .admin-product-block .feature-note{color:#8da2b8;font-size:9px;line-height:1.6}
+@media(max-width:760px){.admin-body .admin-products-panel{padding:18px 14px}.admin-body .admin-product-metrics{grid-template-columns:1fr}.admin-body .admin-product-block{padding:13px}}
