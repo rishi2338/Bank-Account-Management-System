@@ -168,9 +168,9 @@ public class BankWebController {
         catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}return "redirect:/dashboard";
     }
     @PostMapping("/transfer/schedule")
-    public String scheduleTransfer(@RequestParam long beneficiaryId,@RequestParam double amount,@RequestParam String scheduledDate,@RequestParam(defaultValue="") String note,HttpSession session,RedirectAttributes flash) {
+    public String scheduleTransfer(@RequestParam long friendId,@RequestParam double amount,@RequestParam String scheduledDate,@RequestParam(defaultValue="") String note,HttpSession session,RedirectAttributes flash) {
         BankService.Account account=current(session);if(account==null)return "redirect:/";
-        try{bank.scheduleTransfer(account.number(),beneficiaryId,amount,scheduledDate,note);flash.addFlashAttribute("success","Transfer instruction queued. No funds have moved.");}
+        try{bank.scheduleTransfer(account.number(),friendId,amount,scheduledDate,note);flash.addFlashAttribute("success","Transfer instruction queued. No funds have moved.");}
         catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}return "redirect:/dashboard";
     }
     @PostMapping("/transfer/schedule/cancel")
