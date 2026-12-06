@@ -11,7 +11,7 @@
 <a class="nav active" href="#overview">▦ <span>Overview</span></a>
 <a class="nav" href="#customers">♙ <span>Customer accounts</span></a>
 <a class="nav" href="#ledger">▤ <span>Transaction ledger</span></a>
-<a class="nav" href="#products">◇ <span>Cards & savings</span></a>
+<a class="nav" href="/admin/products">◇ <span>Products oversight</span></a>
 <div class="side-bottom"><div class="profile"><div class="avatar admin-avatar">A</div><div><strong>Administrator</strong><small th:text="${adminEmail}">admin@example.com</small></div></div>
 <form method="post" th:action="@{/admin/logout}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="nav logout" type="submit">↪ <span>Sign out</span></button></form></div>
 </aside>
@@ -60,41 +60,6 @@
 <input name="reason" type="text" minlength="5" maxlength="180" required placeholder="Reason (required for audit)" aria-label="Adjustment reason">
 <button class="button tiny" type="submit">Record adjustment</button></form></td></tr>
 </tbody></table></div>
-</section>
-
-<section id="products" class="panel table-panel admin-table-panel admin-section admin-products-panel">
- <div class="section-head"><div><p class="eyebrow admin-eyebrow">CUSTOMER FINANCE PRODUCTS</p><h2>Cards, savings & budgets</h2><p class="muted">Platform-wide oversight of customer-created financial tools.</p></div><span class="admin-count">OPERATIONS</span></div>
- <div class="admin-product-metrics">
-  <article><span>VIRTUAL CARDS</span><strong th:text="${adminVirtualCards == null ? 0 : adminVirtualCards.size()}">0</strong><small>Customer-created simulated cards</small></article>
-  <article><span>SAVINGS GOALS</span><strong th:text="${adminSavingsGoals == null ? 0 : adminSavingsGoals.size()}">0</strong><small>Active customer goals</small></article>
-  <article><span>MONTHLY BUDGETS</span><strong th:text="${adminBudgets == null ? 0 : adminBudgets.size()}">0</strong><small>Configured budget categories</small></article>
- </div>
- <div class="admin-product-block">
-  <div class="section-head"><div><h3>Virtual card register</h3><p class="muted">Review card ownership, spending limits and status. Administrators can freeze or restore simulated cards.</p></div></div>
-  <div class="empty" th:if="${adminVirtualCards == null or #lists.isEmpty(adminVirtualCards)}">No virtual cards have been created.</div>
-  <div class="table-wrap" th:if="${adminVirtualCards != null and !#lists.isEmpty(adminVirtualCards)}"><table><thead><tr><th>CUSTOMER</th><th>ACCOUNT</th><th>CARD</th><th>LAST FOUR</th><th class="right">MONTHLY LIMIT</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>
-   <tr th:each="card : ${adminVirtualCards}">
-    <td th:text="${card.ownerName()}">Customer</td><td class="admin-account" th:text="${'•••• ' + #strings.substring(card.ownerAccount(),#strings.length(card.ownerAccount())-4)}">•••• 0000</td><td th:text="${card.nickname()}">Card</td><td th:text="${card.lastFour()}">0000</td><td class="right" th:text="${'₹' + #numbers.formatDecimal(card.monthlyLimit(),1,'COMMA',2,'POINT')}">₹0</td>
-    <td><span class="status-pill" th:classappend="${card.status() == 'ACTIVE' ? ' is-active' : ' is-suspended'}" th:text="${card.status()}">ACTIVE</span></td>
-    <td><form method="post" th:action="@{/admin/card/status}" class="admin-inline-form"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="id" th:value="${card.id()}"><input type="hidden" name="status" th:value="${card.status() == 'ACTIVE' ? 'FROZEN' : 'ACTIVE'}"><button class="button tiny" th:classappend="${card.status() == 'ACTIVE' ? ' danger-button' : ' restore-button'}" type="submit" th:text="${card.status() == 'ACTIVE' ? 'Freeze' : 'Restore'}">Freeze</button></form></td>
-   </tr>
-  </tbody></table></div>
- </div>
- <div class="admin-product-block">
-  <div class="section-head"><div><h3>Savings goal oversight</h3><p class="muted">View progress and reserved savings balances without changing customer-owned goals.</p></div></div>
-  <div class="empty" th:if="${adminSavingsGoals == null or #lists.isEmpty(adminSavingsGoals)}">No savings goals have been created.</div>
-  <div class="table-wrap" th:if="${adminSavingsGoals != null and !#lists.isEmpty(adminSavingsGoals)}"><table><thead><tr><th>CUSTOMER</th><th>ACCOUNT</th><th>GOAL</th><th class="right">SAVED</th><th class="right">TARGET</th><th>PROGRESS</th></tr></thead><tbody>
-   <tr th:each="goal : ${adminSavingsGoals}"><td th:text="${goal.ownerName()}">Customer</td><td class="admin-account" th:text="${'•••• ' + #strings.substring(goal.ownerAccount(),#strings.length(goal.ownerAccount())-4)}">•••• 0000</td><td th:text="${goal.title()}">Goal</td><td class="right" th:text="${'₹' + #numbers.formatDecimal(goal.savedAmount(),1,'COMMA',2,'POINT')}">₹0</td><td class="right" th:text="${'₹' + #numbers.formatDecimal(goal.targetAmount(),1,'COMMA',2,'POINT')}">₹0</td><td><div class="admin-goal-progress"><span th:style="|width:${goal.progress()}%|"></span></div><small th:text="| ${#numbers.formatDecimal(goal.progress(),1,0)}%|">0%</small></td></tr>
-  </tbody></table></div>
- </div>
- <div class="admin-product-block">
-  <div class="section-head"><div><h3>Monthly budget monitoring</h3><p class="muted">Compare customer-configured limits with ledger activity in the current month.</p></div></div>
-  <div class="empty" th:if="${adminBudgets == null or #lists.isEmpty(adminBudgets)}">No monthly budgets have been configured.</div>
-  <div class="table-wrap" th:if="${adminBudgets != null and !#lists.isEmpty(adminBudgets)}"><table><thead><tr><th>CUSTOMER</th><th>ACCOUNT</th><th>CATEGORY</th><th class="right">SPENT</th><th class="right">LIMIT</th><th class="right">REMAINING</th><th>STATUS</th></tr></thead><tbody>
-   <tr th:each="budget : ${adminBudgets}"><td th:text="${budget.ownerName()}">Customer</td><td class="admin-account" th:text="${'•••• ' + #strings.substring(budget.ownerAccount(),#strings.length(budget.ownerAccount())-4)}">•••• 0000</td><td th:text="${budget.category()}">WITHDRAWALS</td><td class="right" th:text="${'₹' + #numbers.formatDecimal(budget.spent(),1,'COMMA',2,'POINT')}">₹0</td><td class="right" th:text="${'₹' + #numbers.formatDecimal(budget.monthlyLimit(),1,'COMMA',2,'POINT')}">₹0</td><td class="right" th:text="${'₹' + #numbers.formatDecimal(budget.remaining(),1,'COMMA',2,'POINT')}">₹0</td><td><span class="status-pill" th:classappend="${budget.spent() > budget.monthlyLimit() ? ' is-suspended' : ' is-active'}" th:text="${budget.spent() > budget.monthlyLimit() ? 'OVER LIMIT' : 'ON TRACK'}">ON TRACK</span></td></tr>
-  </tbody></table></div>
- </div>
- <p class="feature-note">Admin access is limited to oversight and card freeze/restore. Savings balances and budgets remain customer-managed. All values belong to this simulated academic banking environment.</p>
 </section>
 
 <section id="ledger" class="panel table-panel admin-table-panel admin-section">
