@@ -221,23 +221,35 @@ public class BankWebController {
         } catch (Exception e) { return "redirect:/transactions"; }
     }
 
+    public record ChartMonth(String label, double credits, double debits, int creditHeight, int debitHeight) {}
+
     private void addCashflowChart(Model model, List<BankService.Transaction> transactions) {
         Map<YearMonth,double[]> monthly = new TreeMap<>();
         YearMonth now = YearMonth.now();
         for (int i=5;i>=0;i--) monthly.put(now.minusMonths(i), new double[2]);
         for (BankService.Transaction tx : transactions) {
             try {
-                YearMonth month = YearMonth.parse(tx.date().substring(0,7));
+                String date = tx.date();
+                if (date == null || date.length() < 7) continue;
+                YearMonth month = YearMonth.parse(date.substring(0,7));
                 double[] sums = monthly.get(month);
                 if (sums == null) continue;
-                String type = tx.type();
+                String type = tx.type() == null ? "" : tx.type().toUpperCase(Locale.ROOT);
                 if (type.equals("DEPOSIT") || type.equals("ADMIN_CREDIT") || type.equals("TRANSFER_IN")) sums[0] += tx.amount();
                 else if (type.equals("WITHDRAWAL") || type.equals("ADMIN_DEBIT") || type.equals("TRANSFER_OUT")) sums[1] += tx.amount();
             } catch (Exception ignored) { }
         }
-        model.addAttribute("chartLabels", monthly.keySet().stream().map(m -> m.format(DateTimeFormatter.ofPattern("MMM yy"))).toList());
-        model.addAttribute("chartCredits", monthly.values().stream().map(v -> Math.round(v[0]*100.0)/100.0).toList());
-        model.addAttribute("chartDebits", monthly.values().stream().map(v -> Math.round(v[1]*100.0)/100.0).toList());
+        double max = monthly.values().stream().mapToDouble(v -> Math.max(v[0], v[1])).max().orElse(0);
+        if (max <= 0) max = 1;
+        List<ChartMonth> chart = new ArrayList<>();
+        for (Map.Entry<YearMonth,double[]> entry : monthly.entrySet()) {
+            double credits = entry.getValue()[0], debits = entry.getValue()[1];
+            int creditHeight = credits > 0 ? Math.max(3, (int)Math.round(credits / max * 100)) : 0;
+            int debitHeight = debits > 0 ? Math.max(3, (int)Math.round(debits / max * 100)) : 0;
+            chart.add(new ChartMonth(entry.getKey().format(DateTimeFormatter.ofPattern("MMM yy")), credits, debits, creditHeight, debitHeight));
+        }
+        model.addAttribute("chartMonths", chart);
+        model.addAttribute("hasCashflow", chart.stream().anyMatch(m -> m.credits() > 0 || m.debits() > 0));
     }
     @PostMapping("/logout")
     public String logout(HttpSession session) { session.invalidate(); return "redirect:/"; }
