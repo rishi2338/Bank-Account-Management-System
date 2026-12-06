@@ -6,13 +6,15 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.sql.*;
 import java.util.ArrayList;
-import java.util.List;
+import java.util.List;\nimport java.time.LocalDate;
 
 public class BankService {
     public record Account(String number, String holder, double balance) {}
     public record Transaction(long id, String type, double amount, String note, String date) {}
     public record AccountSummary(String number, String holder, String email, double balance, String createdAt, String status) {}
     public record AdminTransaction(String accountNumber, String holder, String type, double amount, String note, String date) {}
+    public record Beneficiary(long id, String nickname, String accountNumber) {}
+    public record ScheduledTransfer(long id, String ownerAccount, String ownerName, String beneficiaryName, String recipientAccount, double amount, String scheduledDate, String note, String status) {}
     private final SecureRandom random = new SecureRandom();
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
@@ -189,6 +191,50 @@ public class BankService {
             c.commit();
             return transactionId;
         }
+    }
+    public List<Beneficiary> beneficiaries(String owner) throws SQLException {
+        List<Beneficiary> rows=new ArrayList<>();
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("SELECT b.id,b.nickname,b.recipient_account FROM beneficiaries b JOIN accounts a ON a.account_no=b.recipient_account WHERE b.owner_account=? AND a.account_status='ACTIVE' ORDER BY b.nickname")) {
+            p.setString(1,owner);try(ResultSet r=p.executeQuery()){while(r.next())rows.add(new Beneficiary(r.getLong(1),r.getString(2),r.getString(3)));}
+        }return rows;
+    }
+    public void addBeneficiary(String owner,String recipient,String nickname)throws SQLException {
+        if(recipient==null||!recipient.matches("[0-9]{10,15}")||recipient.equals(owner))throw new IllegalArgumentException("Enter a different valid recipient account number.");
+        if(nickname==null||nickname.trim().length()<2||nickname.trim().length()>80)throw new IllegalArgumentException("Beneficiary name must be 2 to 80 characters.");
+        try(Connection c=Database.connect();PreparedStatement check=c.prepareStatement("SELECT account_status FROM accounts WHERE account_no=?")) {
+            check.setString(1,recipient);try(ResultSet r=check.executeQuery()){if(!r.next()||!"ACTIVE".equalsIgnoreCase(r.getString(1)))throw new IllegalArgumentException("Recipient account is unavailable or inactive.");}
+            try(PreparedStatement p=c.prepareStatement("INSERT INTO beneficiaries(owner_account,nickname,recipient_account) VALUES(?,?,?)")){p.setString(1,owner);p.setString(2,nickname.trim());p.setString(3,recipient);p.executeUpdate();}
+            catch(SQLException e){if(e.getMessage()!=null&&e.getMessage().toLowerCase().contains("unique"))throw new IllegalArgumentException("This account is already saved as a beneficiary.");throw e;}
+        }
+    }
+    public void removeBeneficiary(String owner,long id)throws SQLException {
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("DELETE FROM beneficiaries WHERE owner_account=? AND id=?")){p.setString(1,owner);p.setLong(2,id);if(p.executeUpdate()!=1)throw new IllegalArgumentException("Beneficiary not found.");}
+    }
+    public void scheduleTransfer(String owner,long beneficiaryId,double amount,String date,String note)throws SQLException {
+        validateAmount(amount);
+        if(amount>10000000)throw new IllegalArgumentException("Scheduled transfer exceeds the project transfer limit.");
+        LocalDate scheduled;try{scheduled=LocalDate.parse(date);}catch(Exception e){throw new IllegalArgumentException("Choose a valid transfer date.");}
+        if(!scheduled.isAfter(LocalDate.now())||scheduled.isAfter(LocalDate.now().plusDays(365)))throw new IllegalArgumentException("Choose a date within the next 365 days.");
+        if(note!=null&&note.trim().length()>160)throw new IllegalArgumentException("Payment note must be 160 characters or fewer.");
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("INSERT INTO scheduled_transfers(owner_account,beneficiary_id,amount,scheduled_date,note,status) SELECT ?,b.id,?,?,?,'PENDING' FROM beneficiaries b JOIN accounts a ON a.account_no=b.recipient_account WHERE b.id=? AND b.owner_account=? AND a.account_status='ACTIVE'")) {
+            p.setString(1,owner);p.setDouble(2,amount);p.setString(3,scheduled.toString());p.setString(4,note==null?"":note.trim());p.setLong(5,beneficiaryId);p.setString(6,owner);
+            if(p.executeUpdate()!=1)throw new IllegalArgumentException("Select one of your saved active beneficiaries.");
+        }
+    }
+    public List<ScheduledTransfer> scheduledTransfers(String owner)throws SQLException {
+        List<ScheduledTransfer> rows=new ArrayList<>();
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("SELECT s.id,s.owner_account,o.holder_name,b.nickname,a.account_no,s.amount,s.scheduled_date,s.note,s.status FROM scheduled_transfers s JOIN accounts o ON o.account_no=s.owner_account JOIN beneficiaries b ON b.id=s.beneficiary_id JOIN accounts a ON a.account_no=b.recipient_account WHERE s.owner_account=? ORDER BY s.scheduled_date,s.id")) {
+            p.setString(1,owner);try(ResultSet r=p.executeQuery()){while(r.next())rows.add(new ScheduledTransfer(r.getLong(1),r.getString(2),r.getString(3),r.getString(4),r.getString(5),r.getDouble(6),r.getString(7),r.getString(8),r.getString(9)));}
+        }return rows;
+    }
+    public void cancelScheduledTransfer(String owner,long id)throws SQLException {
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("UPDATE scheduled_transfers SET status='CANCELLED' WHERE owner_account=? AND id=? AND status='PENDING'")){p.setString(1,owner);p.setLong(2,id);if(p.executeUpdate()!=1)throw new IllegalArgumentException("Only pending scheduled transfers can be cancelled.");}
+    }
+    public List<ScheduledTransfer> allScheduledTransfers()throws SQLException {
+        List<ScheduledTransfer> rows=new ArrayList<>();
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("SELECT s.id,s.owner_account,o.holder_name,b.nickname,a.account_no,s.amount,s.scheduled_date,s.note,s.status FROM scheduled_transfers s JOIN accounts o ON o.account_no=s.owner_account JOIN beneficiaries b ON b.id=s.beneficiary_id JOIN accounts a ON a.account_no=b.recipient_account ORDER BY s.scheduled_date,s.id DESC");ResultSet r=p.executeQuery()){
+            while(r.next())rows.add(new ScheduledTransfer(r.getLong(1),r.getString(2),r.getString(3),r.getString(4),r.getString(5),r.getDouble(6),r.getString(7),r.getString(8),r.getString(9)));
+        }return rows;
     }
     private void validateAmount(double amount) {
         if (!Double.isFinite(amount) || amount <= 0) throw new IllegalArgumentException("Amount must be greater than zero.");
