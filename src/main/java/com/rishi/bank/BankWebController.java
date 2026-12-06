@@ -178,7 +178,7 @@ public class BankWebController {
 
     private BankService.Account current(HttpSession session) {
         Object value = session.getAttribute("bankAccount");
-        return value instanceof BankService.Account account ? account : null;
+        if (value instanceof BankService.Account account) {\n            try { if (bank.isAccountActive(account.number())) return account; }\n            catch (Exception ignored) { }\n            session.removeAttribute("bankAccount");\n        }\n        return null;
     }
     private boolean constantTimeEquals(String a, String b) {
         if (a == null || b == null) return false;
