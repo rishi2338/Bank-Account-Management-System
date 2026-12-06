@@ -30,4 +30,20 @@
 <div class="cashflow-bar debit-bar" th:style="|height:${month.debitHeight()}%|" th:title="|Debits: ₹${#numbers.formatDecimal(month.debits(),1,'COMMA',2,'POINT')}|"></div>
 </div><span class="cashflow-label" th:text="${month.label()}">Jan 26</span></div></div>
 <p class="chart-empty" th:if="${!hasCashflow}">No deposits, withdrawals or transfers recorded in the last six months.</p></section>
+
+<section class="panel table-panel recent-activity-panel">
+<div class="section-head"><div><h2>Recent account activity</h2><p class="muted">Your latest movements, with a direct route to each transaction slip.</p></div><a class="receipt-link" href="/transactions">View all activity ↗</a></div>
+<div class="empty" th:if="${transactions == null or #lists.isEmpty(transactions)}">Your account activity will appear here after your first transaction.</div>
+<div class="table-wrap" th:if="${transactions != null and !#lists.isEmpty(transactions)}">
+<table><thead><tr><th>DATE</th><th>TYPE</th><th>DESCRIPTION</th><th class="right">AMOUNT</th><th>RECEIPT</th></tr></thead>
+<tbody><tr th:each="tx : ${transactions}">
+<td th:text="${tx.date()}">Date</td><td><span class="type-pill" th:text="${tx.type()}">DEPOSIT</span></td>
+<td th:text="${tx.note()}">Description</td>
+<td class="right" th:classappend="${tx.type() == 'DEPOSIT' or tx.type() == 'ADMIN_CREDIT' or tx.type() == 'TRANSFER_IN' ? 'positive-text' : 'negative-text'}">
+<span th:text="${tx.type() == 'DEPOSIT' or tx.type() == 'ADMIN_CREDIT' or tx.type() == 'TRANSFER_IN' ? '+' : '−'}">+</span><span th:text="|₹${#numbers.formatDecimal(tx.amount(),1,'COMMA',2,'POINT')}|">₹0.00</span></td>
+<td><a class="receipt-link" th:href="@{/receipt/{id}(id=${tx.id()})}">View slip</a></td>
+</tr></tbody></table></div>
+<div class="activity-footer"><a class="button secondary" href="/transactions">Open transaction centre</a><a class="button" href="/statement.csv">Download account statement</a></div>
+</section>
+
 </body></html>
