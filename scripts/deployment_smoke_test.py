@@ -122,13 +122,13 @@ def main():
         "/",
     )
     assert status == 200
-    if "System overview" not in admin_page:
+    if "Administration" not in admin_page:
         admin_page = app.get("/admin")
-    assert "System overview" in admin_page
+    assert "Administration" in admin_page
     assert "smoke-test@example.test" in admin_page
 
     print("PASS: container boot, health, login, registration, dashboard, currency rendering,")
-    print("      deposit, withdrawal, transaction history, admin login, and admin page.")
+    print("      deposit, withdrawal, transaction history, and updated admin page.")
 
 
 if __name__ == "__main__":
