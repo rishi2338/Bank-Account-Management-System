@@ -15,6 +15,7 @@ public class BankService {
     public record AccountSummary(String number, String holder, String email, double balance, String createdAt, String status) {}
     public record AdminTransaction(String accountNumber, String holder, String type, double amount, String note, String date) {}
     public record Beneficiary(long id, String nickname, String accountNumber) {}
+    public record Friend(long id, String displayName, String accountNumber, String holderName) {}
     public record ScheduledTransfer(long id, String ownerAccount, String ownerName, String beneficiaryName, String recipientAccount, double amount, String scheduledDate, String note, String status) {}
     private final SecureRandom random = new SecureRandom();
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
@@ -237,6 +238,31 @@ public class BankService {
             while(r.next())rows.add(new ScheduledTransfer(r.getLong(1),r.getString(2),r.getString(3),r.getString(4),r.getString(5),r.getDouble(6),r.getString(7),r.getString(8),r.getString(9)));
         }return rows;
     }
+    public List<Friend> friends(String owner) throws SQLException {
+        List<Friend> rows=new ArrayList<>();
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("SELECT f.id,f.display_name,f.friend_account,a.holder_name FROM friends f JOIN accounts a ON a.account_no=f.friend_account WHERE f.owner_account=? AND a.account_status='ACTIVE' ORDER BY f.display_name")) {
+            p.setString(1,owner);
+            try(ResultSet r=p.executeQuery()){while(r.next())rows.add(new Friend(r.getLong(1),r.getString(2),r.getString(3),r.getString(4)));}
+        }
+        return rows;
+    }
+    public void addFriend(String owner,String friendAccount,String displayName)throws SQLException {
+        if(friendAccount==null||!friendAccount.matches("[0-9]{10,15}")||friendAccount.equals(owner))throw new IllegalArgumentException("Enter a valid account number belonging to another customer.");
+        if(displayName==null||displayName.trim().length()<2||displayName.trim().length()>80)throw new IllegalArgumentException("Friend name must be between 2 and 80 characters.");
+        try(Connection c=Database.connect();PreparedStatement check=c.prepareStatement("SELECT account_status FROM accounts WHERE account_no=?")) {
+            check.setString(1,friendAccount);
+            try(ResultSet r=check.executeQuery()){if(!r.next()||!"ACTIVE".equalsIgnoreCase(r.getString(1)))throw new IllegalArgumentException("That account is unavailable or inactive.");}
+            try(PreparedStatement p=c.prepareStatement("INSERT INTO friends(owner_account,friend_account,display_name) VALUES(?,?,?)")) {
+                p.setString(1,owner);p.setString(2,friendAccount);p.setString(3,displayName.trim());p.executeUpdate();
+            } catch(SQLException e){if(e.getMessage()!=null&&e.getMessage().toLowerCase().contains("unique"))throw new IllegalArgumentException("This account is already in your friends list.");throw e;}
+        }
+    }
+    public void removeFriend(String owner,long id)throws SQLException {
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("DELETE FROM friends WHERE owner_account=? AND id=?")) {
+            p.setString(1,owner);p.setLong(2,id);if(p.executeUpdate()!=1)throw new IllegalArgumentException("Friend not found in your list.");
+        }
+    }
+
     private void validateAmount(double amount) {
         if (!Double.isFinite(amount) || amount <= 0) throw new IllegalArgumentException("Amount must be greater than zero.");
     }
