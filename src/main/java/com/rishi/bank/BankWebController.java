@@ -90,7 +90,7 @@ public class BankWebController {
             model.addAttribute("account", account);
             model.addAttribute("balance", bank.balance(account.number()));
             List<BankService.Transaction> all = bank.history(account.number());
-            model.addAttribute("transactions", all.stream().limit(6).toList());
+            model.addAttribute("transactions", all.stream().limit(6).toList());\n            model.addAttribute("beneficiaries", bank.beneficiaries(account.number()));\n            model.addAttribute("scheduledTransfers", bank.scheduledTransfers(account.number()));
             addCashflowChart(model, all);
             return "dashboard";
         } catch (Exception e) {
@@ -110,7 +110,7 @@ public class BankWebController {
             model.addAttribute("transactionCount", bank.totalTransactions());
             model.addAttribute("totalBalances", bank.totalBalances());
             model.addAttribute("accounts", bank.allAccounts());
-            model.addAttribute("recentTransactions", bank.recentAdminTransactions(25));
+            model.addAttribute("recentTransactions", bank.recentAdminTransactions(25));\n            model.addAttribute("scheduledTransfers", bank.allScheduledTransfers());
             return "admin";
         } catch (Exception e) {
             model.addAttribute("adminEmail", session.getAttribute("adminEmail"));
@@ -120,7 +120,7 @@ public class BankWebController {
             model.addAttribute("transactionCount", 0);
             model.addAttribute("totalBalances", 0.0);
             model.addAttribute("accounts", java.util.List.of());
-            model.addAttribute("recentTransactions", java.util.List.of());
+            model.addAttribute("recentTransactions", java.util.List.of());\n            model.addAttribute("scheduledTransfers", java.util.List.of());
             model.addAttribute("adminError", "Unable to load admin data. Check the database connection.");
             return "admin";
         }
@@ -148,6 +148,31 @@ public class BankWebController {
             flash.addFlashAttribute("success", "Adjustment recorded in the account ledger.");
         } catch (Exception e) { flash.addFlashAttribute("error", safeMessage(e)); }
         return "redirect:/admin";
+    }
+
+    @PostMapping("/beneficiaries/add")
+    public String addBeneficiary(@RequestParam String nickname,@RequestParam String recipientAccount,HttpSession session,RedirectAttributes flash) {
+        BankService.Account account=current(session);if(account==null)return "redirect:/";
+        try{bank.addBeneficiary(account.number(),recipientAccount.trim(),nickname);flash.addFlashAttribute("success","Beneficiary saved.");}
+        catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}return "redirect:/dashboard";
+    }
+    @PostMapping("/beneficiaries/remove")
+    public String removeBeneficiary(@RequestParam long id,HttpSession session,RedirectAttributes flash) {
+        BankService.Account account=current(session);if(account==null)return "redirect:/";
+        try{bank.removeBeneficiary(account.number(),id);flash.addFlashAttribute("success","Beneficiary removed.");}
+        catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}return "redirect:/dashboard";
+    }
+    @PostMapping("/transfer/schedule")
+    public String scheduleTransfer(@RequestParam long beneficiaryId,@RequestParam double amount,@RequestParam String scheduledDate,@RequestParam(defaultValue="") String note,HttpSession session,RedirectAttributes flash) {
+        BankService.Account account=current(session);if(account==null)return "redirect:/";
+        try{bank.scheduleTransfer(account.number(),beneficiaryId,amount,scheduledDate,note);flash.addFlashAttribute("success","Transfer instruction queued. No funds have moved.");}
+        catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}return "redirect:/dashboard";
+    }
+    @PostMapping("/transfer/schedule/cancel")
+    public String cancelScheduledTransfer(@RequestParam long id,HttpSession session,RedirectAttributes flash) {
+        BankService.Account account=current(session);if(account==null)return "redirect:/";
+        try{bank.cancelScheduledTransfer(account.number(),id);flash.addFlashAttribute("success","Scheduled transfer cancelled.");}
+        catch(Exception e){flash.addFlashAttribute("error",safeMessage(e));}return "redirect:/dashboard";
     }
 
     @PostMapping("/admin/logout")
