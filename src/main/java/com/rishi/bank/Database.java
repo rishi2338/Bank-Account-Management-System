@@ -51,6 +51,18 @@ public final class Database {
         return DriverManager.getConnection(url, user, password);
     }
 
+    private static void ensureEmailIndex(Connection connection) throws SQLException {
+        boolean found = false;
+        try (ResultSet indexes = connection.getMetaData().getIndexInfo(connection.getCatalog(), null, "accounts", true, false)) {
+            while (indexes.next()) {
+                if ("idx_accounts_email".equalsIgnoreCase(indexes.getString("INDEX_NAME"))) { found = true; break; }
+            }
+        }
+        if (!found) try (Statement create = connection.createStatement()) {
+            create.execute("CREATE UNIQUE INDEX idx_accounts_email ON accounts(email)");
+        }
+    }
+
     public static void initialize() {
         String accounts;
         String transactions;
@@ -81,7 +93,7 @@ public final class Database {
                 try { check.executeQuery("SELECT email FROM accounts LIMIT 0").close(); }
                 catch (SQLException missing) { check.execute(useTiDb() ? "ALTER TABLE accounts ADD COLUMN email VARCHAR(254)" : "ALTER TABLE accounts ADD COLUMN email TEXT"); }
             }
-            statement.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_accounts_email ON accounts(email)");
+            ensureEmailIndex(connection);
         } catch (SQLException e) {
             throw new IllegalStateException("Could not initialize database: " + e.getMessage(), e);
         }
