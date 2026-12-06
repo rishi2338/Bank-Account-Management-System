@@ -57,7 +57,7 @@ public final class Database {
         if (useTiDb()) {
             accounts = "CREATE TABLE IF NOT EXISTS accounts (" +
                     "account_no VARCHAR(15) PRIMARY KEY, holder_name VARCHAR(120) NOT NULL, " +
-                    "pin_hash VARCHAR(255) NOT NULL, balance DECIMAL(15,2) NOT NULL DEFAULT 0, " +
+                    "email VARCHAR(254), pin_hash VARCHAR(255) NOT NULL, balance DECIMAL(15,2) NOT NULL DEFAULT 0, " +
                     "created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)";
             transactions = "CREATE TABLE IF NOT EXISTS transactions (" +
                     "id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, account_no VARCHAR(15) NOT NULL, " +
@@ -67,7 +67,7 @@ public final class Database {
                     "CONSTRAINT fk_transactions_account FOREIGN KEY(account_no) REFERENCES accounts(account_no))";
         } else {
             accounts = "CREATE TABLE IF NOT EXISTS accounts (" +
-                    "account_no TEXT PRIMARY KEY, holder_name TEXT NOT NULL, pin_hash TEXT NOT NULL, " +
+                    "account_no TEXT PRIMARY KEY, holder_name TEXT NOT NULL, email TEXT, pin_hash TEXT NOT NULL, " +
                     "balance REAL NOT NULL DEFAULT 0 CHECK(balance >= 0), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)";
             transactions = "CREATE TABLE IF NOT EXISTS transactions (" +
                     "id INTEGER PRIMARY KEY AUTOINCREMENT, account_no TEXT NOT NULL, type TEXT NOT NULL, " +
@@ -77,6 +77,11 @@ public final class Database {
         try (Connection connection = connect(); Statement statement = connection.createStatement()) {
             statement.execute(accounts);
             statement.execute(transactions);
+            try (Statement check = connection.createStatement()) {
+                try { check.executeQuery("SELECT email FROM accounts LIMIT 0").close(); }
+                catch (SQLException missing) { check.execute(useTiDb() ? "ALTER TABLE accounts ADD COLUMN email VARCHAR(254)" : "ALTER TABLE accounts ADD COLUMN email TEXT"); }
+            }
+            statement.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_accounts_email ON accounts(email)");
         } catch (SQLException e) {
             throw new IllegalStateException("Could not initialize database: " + e.getMessage(), e);
         }
