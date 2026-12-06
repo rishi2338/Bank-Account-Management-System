@@ -6,6 +6,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 
 @Controller
 public class BankWebController {
@@ -13,6 +15,7 @@ public class BankWebController {
 
     @GetMapping("/")
     public String home(HttpSession session) {
+        if (Boolean.TRUE.equals(session.getAttribute("isAdmin"))) return "redirect:/admin";
         return session.getAttribute("bankAccount") == null ? "index" : "redirect:/dashboard";
     }
 
@@ -20,12 +23,11 @@ public class BankWebController {
     public String registerPage() { return "register"; }
 
     @PostMapping("/register")
-    public String register(@RequestParam String name, @RequestParam String email, @RequestParam String pin,
-                           @RequestParam(defaultValue = "0") double openingDeposit,
-                           RedirectAttributes flash) {
+    public String register(@RequestParam String name, @RequestParam String email, @RequestParam String password,
+                           @RequestParam(defaultValue = "0") double openingDeposit, RedirectAttributes flash) {
         try {
-            BankService.Account account = bank.createAccount(name, email, pin, openingDeposit);
-            flash.addFlashAttribute("success", "Account created. Your account number is " + account.number());
+            BankService.Account account = bank.createAccount(name, email, password, openingDeposit);
+            flash.addFlashAttribute("success", "Account created. Sign in with your email and password. Your account number is " + account.number());
             return "redirect:/";
         } catch (Exception e) {
             flash.addFlashAttribute("error", safeMessage(e));
@@ -34,15 +36,31 @@ public class BankWebController {
     }
 
     @PostMapping("/login")
-    public String login(@RequestParam String email, @RequestParam String pin,
+    public String login(@RequestParam String email, @RequestParam String password,
                         HttpSession session, HttpServletRequest request, RedirectAttributes flash) {
         try {
-            BankService.Account account = bank.login(email, pin);
+            String adminEmail = System.getenv("ADMIN_EMAIL");
+            String adminPassword = System.getenv("ADMIN_PASSWORD");
+            if (adminEmail != null && adminPassword != null
+                    && constantTimeEquals(email.trim().toLowerCase(), adminEmail.trim().toLowerCase())) {
+                if (!constantTimeEquals(password, adminPassword)) {
+                    flash.addFlashAttribute("error", "The email address or password is incorrect.");
+                    return "redirect:/";
+                }
+                request.changeSessionId();
+                session.removeAttribute("bankAccount");
+                session.setAttribute("isAdmin", true);
+                session.setAttribute("adminEmail", adminEmail.trim().toLowerCase());
+                session.setMaxInactiveInterval(20 * 60);
+                return "redirect:/admin";
+            }
+            BankService.Account account = bank.login(email, password);
             if (account == null) {
-                flash.addFlashAttribute("error", "The email address or PIN is incorrect.");
+                flash.addFlashAttribute("error", "The email address or password is incorrect.");
                 return "redirect:/";
             }
             request.changeSessionId();
+            session.removeAttribute("isAdmin");
             session.setAttribute("bankAccount", account);
             session.setMaxInactiveInterval(20 * 60);
             return "redirect:/dashboard";
@@ -67,29 +85,46 @@ public class BankWebController {
         }
     }
 
+    @GetMapping("/admin")
+    public String admin(HttpSession session, Model model) {
+        if (!Boolean.TRUE.equals(session.getAttribute("isAdmin"))) return "redirect:/";
+        try {
+            model.addAttribute("adminEmail", session.getAttribute("adminEmail"));
+            model.addAttribute("accountCount", bank.totalAccounts());
+            model.addAttribute("transactionCount", bank.totalTransactions());
+            model.addAttribute("totalBalances", bank.totalBalances());
+            model.addAttribute("accounts", bank.allAccounts());
+            return "admin";
+        } catch (Exception e) {
+            model.addAttribute("adminEmail", session.getAttribute("adminEmail"));
+            model.addAttribute("adminError", "Unable to load admin data. Check the database connection.");
+            return "admin";
+        }
+    }
+
+    @PostMapping("/admin/logout")
+    public String adminLogout(HttpSession session) {
+        session.invalidate();
+        return "redirect:/";
+    }
+
     @PostMapping("/deposit")
     public String deposit(@RequestParam double amount, HttpSession session, RedirectAttributes flash) {
         return transact(amount, session, flash, true);
     }
-
     @PostMapping("/withdraw")
     public String withdraw(@RequestParam double amount, HttpSession session, RedirectAttributes flash) {
         return transact(amount, session, flash, false);
     }
-
     private String transact(double amount, HttpSession session, RedirectAttributes flash, boolean deposit) {
         BankService.Account account = current(session);
         if (account == null) return "redirect:/";
         try {
-            if (deposit) bank.deposit(account.number(), amount);
-            else bank.withdraw(account.number(), amount);
+            if (deposit) bank.deposit(account.number(), amount); else bank.withdraw(account.number(), amount);
             flash.addFlashAttribute("success", deposit ? "Deposit completed successfully." : "Withdrawal completed successfully.");
-        } catch (Exception e) {
-            flash.addFlashAttribute("error", safeMessage(e));
-        }
+        } catch (Exception e) { flash.addFlashAttribute("error", safeMessage(e)); }
         return "redirect:/dashboard";
     }
-
     @GetMapping("/transactions")
     public String transactions(HttpSession session, Model model) {
         BankService.Account account = current(session);
@@ -98,16 +133,10 @@ public class BankWebController {
             model.addAttribute("account", account);
             model.addAttribute("transactions", bank.history(account.number()));
             return "transactions";
-        } catch (Exception e) {
-            return "redirect:/dashboard";
-        }
+        } catch (Exception e) { return "redirect:/dashboard"; }
     }
-
     @PostMapping("/logout")
-    public String logout(HttpSession session) {
-        session.invalidate();
-        return "redirect:/";
-    }
+    public String logout(HttpSession session) { session.invalidate(); return "redirect:/"; }
 
     @GetMapping("/health")
     @ResponseBody
@@ -117,7 +146,10 @@ public class BankWebController {
         Object value = session.getAttribute("bankAccount");
         return value instanceof BankService.Account account ? account : null;
     }
-
+    private boolean constantTimeEquals(String a, String b) {
+        if (a == null || b == null) return false;
+        return MessageDigest.isEqual(a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8));
+    }
     private String safeMessage(Exception e) {
         if (e instanceof IllegalArgumentException) return e.getMessage();
         return "The request could not be completed. Please try again.";
