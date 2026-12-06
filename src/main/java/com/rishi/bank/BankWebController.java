@@ -146,6 +146,17 @@ public class BankWebController {
     public String deposit(@RequestParam double amount, HttpSession session, RedirectAttributes flash) {
         return transact(amount, session, flash, true);
     }
+    @PostMapping("/transfer")
+    public String transfer(@RequestParam String recipientAccount, @RequestParam double amount,
+                           HttpSession session, RedirectAttributes flash) {
+        BankService.Account account = current(session);
+        if (account == null) return "redirect:/";
+        try {
+            bank.transfer(account.number(), recipientAccount.trim(), amount);
+            flash.addFlashAttribute("success", "Transfer completed and recorded in the simulated ledger.");
+        } catch (Exception e) { flash.addFlashAttribute("error", safeMessage(e)); }
+        return "redirect:/dashboard";
+    }
     @PostMapping("/withdraw")
     public String withdraw(@RequestParam double amount, HttpSession session, RedirectAttributes flash) {
         return transact(amount, session, flash, false);
