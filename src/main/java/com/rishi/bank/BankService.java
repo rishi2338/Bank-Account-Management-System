@@ -212,15 +212,40 @@ public class BankService {
     public void removeBeneficiary(String owner,long id)throws SQLException {
         try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("DELETE FROM beneficiaries WHERE owner_account=? AND id=?")){p.setString(1,owner);p.setLong(2,id);if(p.executeUpdate()!=1)throw new IllegalArgumentException("Beneficiary not found.");}
     }
-    public void scheduleTransfer(String owner,long beneficiaryId,double amount,String date,String note)throws SQLException {
+    public void scheduleTransfer(String owner,long friendId,double amount,String date,String note)throws SQLException {
         validateAmount(amount);
         if(amount>10000000)throw new IllegalArgumentException("Scheduled transfer exceeds the project transfer limit.");
         LocalDate scheduled;try{scheduled=LocalDate.parse(date);}catch(Exception e){throw new IllegalArgumentException("Choose a valid transfer date.");}
         if(!scheduled.isAfter(LocalDate.now())||scheduled.isAfter(LocalDate.now().plusDays(365)))throw new IllegalArgumentException("Choose a date within the next 365 days.");
         if(note!=null&&note.trim().length()>160)throw new IllegalArgumentException("Payment note must be 160 characters or fewer.");
-        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("INSERT INTO scheduled_transfers(owner_account,beneficiary_id,amount,scheduled_date,note,status) SELECT ?,b.id,?,?,?,'PENDING' FROM beneficiaries b JOIN accounts a ON a.account_no=b.recipient_account WHERE b.id=? AND b.owner_account=? AND a.account_status='ACTIVE'")) {
-            p.setString(1,owner);p.setDouble(2,amount);p.setString(3,scheduled.toString());p.setString(4,note==null?"":note.trim());p.setLong(5,beneficiaryId);p.setString(6,owner);
-            if(p.executeUpdate()!=1)throw new IllegalArgumentException("Select one of your saved active beneficiaries.");
+        try(Connection c=Database.connect()) {
+            c.setAutoCommit(false);
+            try {
+                String recipient,name;
+                try(PreparedStatement p=c.prepareStatement("SELECT f.friend_account,f.display_name FROM friends f JOIN accounts a ON a.account_no=f.friend_account WHERE f.id=? AND f.owner_account=? AND a.account_status='ACTIVE'")) {
+                    p.setLong(1,friendId);p.setString(2,owner);
+                    try(ResultSet r=p.executeQuery()){if(!r.next())throw new IllegalArgumentException("Choose an active contact from your friends list.");recipient=r.getString(1);name=r.getString(2);}
+                }
+                long beneficiaryId=-1;
+                try(PreparedStatement p=c.prepareStatement("SELECT id FROM beneficiaries WHERE owner_account=? AND recipient_account=?")) {
+                    p.setString(1,owner);p.setString(2,recipient);try(ResultSet r=p.executeQuery()){if(r.next())beneficiaryId=r.getLong(1);}
+                }
+                if(beneficiaryId<0) {
+                    try(PreparedStatement p=c.prepareStatement("INSERT INTO beneficiaries(owner_account,nickname,recipient_account) VALUES(?,?,?)",java.sql.Statement.RETURN_GENERATED_KEYS)) {
+                        p.setString(1,owner);p.setString(2,name);p.setString(3,recipient);p.executeUpdate();
+                        try(ResultSet keys=p.getGeneratedKeys()){if(!keys.next())throw new SQLException("Could not create the scheduled payment recipient.");beneficiaryId=keys.getLong(1);}
+                    }
+                }
+                try(PreparedStatement p=c.prepareStatement("INSERT INTO scheduled_transfers(owner_account,beneficiary_id,amount,scheduled_date,note,status) VALUES(?,?,?,?,?,'PENDING')")) {
+                    p.setString(1,owner);p.setLong(2,beneficiaryId);p.setDouble(3,amount);p.setString(4,scheduled.toString());p.setString(5,note==null?"":note.trim());p.executeUpdate();
+                }
+                c.commit();
+            } catch(Exception e) {
+                c.rollback();
+                if(e instanceof SQLException sql)throw sql;
+                if(e instanceof RuntimeException runtime)throw runtime;
+                throw new SQLException(e);
+            } finally {c.setAutoCommit(true);}
         }
     }
     public List<ScheduledTransfer> scheduledTransfers(String owner)throws SQLException {
