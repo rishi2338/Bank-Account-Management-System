@@ -8,6 +8,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 
 @Controller
 public class BankWebController {
@@ -77,7 +80,9 @@ public class BankWebController {
         try {
             model.addAttribute("account", account);
             model.addAttribute("balance", bank.balance(account.number()));
-            model.addAttribute("transactions", bank.history(account.number()).stream().limit(6).toList());
+            List<BankService.Transaction> all = bank.history(account.number());
+            model.addAttribute("transactions", all.stream().limit(6).toList());
+            addCashflowChart(model, all);
             return "dashboard";
         } catch (Exception e) {
             flash.addFlashAttribute("error", "Could not load your account. Please try again.");
@@ -179,6 +184,40 @@ public class BankWebController {
             model.addAttribute("transactions", bank.history(account.number()));
             return "transactions";
         } catch (Exception e) { return "redirect:/dashboard"; }
+    }
+    @GetMapping("/receipt/{id}")
+    public String receipt(@PathVariable long id, HttpSession session, Model model) {
+        BankService.Account account = current(session);
+        if (account == null) return "redirect:/";
+        try {
+            BankService.Transaction tx = bank.transaction(account.number(), id);
+            if (tx == null) return "redirect:/transactions";
+            model.addAttribute("account", account);
+            model.addAttribute("transaction", tx);
+            model.addAttribute("balance", bank.balance(account.number()));
+            String digits = tx.date().replaceAll("[^0-9]", "");
+            model.addAttribute("receiptNumber", "NS-" + digits.substring(0, Math.min(8, digits.length())) + "-" + tx.id());
+            return "receipt";
+        } catch (Exception e) { return "redirect:/transactions"; }
+    }
+
+    private void addCashflowChart(Model model, List<BankService.Transaction> transactions) {
+        Map<YearMonth,double[]> monthly = new TreeMap<>();
+        YearMonth now = YearMonth.now();
+        for (int i=5;i>=0;i--) monthly.put(now.minusMonths(i), new double[2]);
+        for (BankService.Transaction tx : transactions) {
+            try {
+                YearMonth month = YearMonth.parse(tx.date().substring(0,7));
+                double[] sums = monthly.get(month);
+                if (sums == null) continue;
+                String type = tx.type();
+                if (type.equals("DEPOSIT") || type.equals("ADMIN_CREDIT") || type.equals("TRANSFER_IN")) sums[0] += tx.amount();
+                else if (type.equals("WITHDRAWAL") || type.equals("ADMIN_DEBIT") || type.equals("TRANSFER_OUT")) sums[1] += tx.amount();
+            } catch (Exception ignored) { }
+        }
+        model.addAttribute("chartLabels", monthly.keySet().stream().map(m -> m.format(DateTimeFormatter.ofPattern("MMM yy"))).toList());
+        model.addAttribute("chartCredits", monthly.values().stream().map(v -> Math.round(v[0]*100.0)/100.0).toList());
+        model.addAttribute("chartDebits", monthly.values().stream().map(v -> Math.round(v[1]*100.0)/100.0).toList());
     }
     @PostMapping("/logout")
     public String logout(HttpSession session) { session.invalidate(); return "redirect:/"; }
