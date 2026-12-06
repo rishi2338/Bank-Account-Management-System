@@ -137,6 +137,7 @@ public class BankWebController {
     }
 
 
+    @GetMapping("/admin")
     public String admin(HttpSession session, Model model) {
         if (!Boolean.TRUE.equals(session.getAttribute("isAdmin"))) return "redirect:/";
         try {
