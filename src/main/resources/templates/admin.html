@@ -67,6 +67,13 @@
 <div class="table-wrap" th:if="${recentTransactions != null and !#lists.isEmpty(recentTransactions)}"><table id="adminLedgerTable"><thead><tr><th>DATE</th><th>ACCOUNT</th><th>CUSTOMER</th><th>TYPE</th><th>DESCRIPTION</th><th class="right">AMOUNT</th></tr></thead><tbody>
 <tr th:each="tx : ${recentTransactions}" class="ledger-entry" th:attr="data-type=${tx.type()}"><td th:text="${tx.date()}">Date</td><td class="admin-account" th:text="${'•••• ' + #strings.substring(tx.accountNumber(), #strings.length(tx.accountNumber()) - 4)}">•••• 0000</td><td th:text="${tx.holder()}">Customer</td><td th:text="${tx.type()}">DEPOSIT</td><td th:text="${tx.note()}">Note</td><td class="right" th:text="${'₹' + #numbers.formatDecimal(tx.amount(), 1, 'COMMA', 2, 'POINT')}">₹0.00</td></tr>
 </tbody></table></div><p id="ledgerNoResults" class="empty" hidden>No ledger entries match these filters.</p></section>
+<section class="panel table-panel admin-table-panel admin-section">
+ <div class="section-head"><div><h2>Scheduled payment instructions</h2><p class="muted">Platform-wide queue of customer-created future transfers.</p></div><span class="admin-count" th:text="${scheduledTransfers == null ? 0 : scheduledTransfers.size()} + ' INSTRUCTIONS'">0 INSTRUCTIONS</span></div>
+ <div class="table-wrap"><table><thead><tr><th>DATE</th><th>FROM</th><th>TO</th><th>NOTE</th><th class="right">AMOUNT</th><th>STATUS</th></tr></thead><tbody>
+ <tr th:each="s : ${scheduledTransfers}"><td th:text="${s.scheduledDate()}">Date</td><td th:text="${s.ownerName()}">Customer</td><td th:text="${s.beneficiaryName() + ' · •••• ' + #strings.substring(s.recipientAccount(),#strings.length(s.recipientAccount())-4)}">Beneficiary</td><td th:text="${s.note()}">Note</td><td class="right" th:text="${'₹' + #numbers.formatDecimal(s.amount(),1,'COMMA',2,'POINT')}">₹0</td><td><span class="status-pill" th:text="${s.status()}">PENDING</span></td></tr>
+ </tbody></table></div>
+ <p class="feature-note">Queue visibility only. These instructions are not automatically executed or represented as completed transfers.</p>
+</section>
 <p class="demo-warning">Administrative controls apply only to simulated project accounts. This application is not a bank and does not process real funds.</p>
 </main>
 <script>
