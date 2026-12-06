@@ -1466,3 +1466,46 @@ html[data-theme="light"] body .theme-toggle .theme-symbol{background:#e8f1f8!imp
 html body .theme-toggle:hover{transform:translateY(-2px)!important}
 html body .theme-toggle:focus-visible{outline:3px solid #36a9f5!important;outline-offset:4px!important}
 @media(max-width:620px){html body .theme-toggle{right:13px!important;bottom:13px!important;min-height:42px!important;padding:9px 13px!important}}
+
+/* Dark-only product palette: jewel tones across cards, metrics, charts and actions */
+html[data-theme="dark"]{color-scheme:dark}
+.theme-toggle{display:none!important}
+html[data-theme="dark"] .quick-deposit{--tile-accent:#36d6a5}
+html[data-theme="dark"] .quick-send{--tile-accent:#55aaff}
+html[data-theme="dark"] .quick-receive{--tile-accent:#ffb454}
+html[data-theme="dark"] .quick-report{--tile-accent:#b49aff}
+html[data-theme="dark"] .reference-quick-action{border-color:color-mix(in srgb,var(--tile-accent,#55aaff) 24%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--tile-accent,#55aaff) 13%,#17263a),#101b2b 72%)}
+html[data-theme="dark"] .reference-quick-action .reference-icon{color:var(--tile-accent,#55aaff);background:color-mix(in srgb,var(--tile-accent,#55aaff) 18%,#122033)}
+html[data-theme="dark"] .reference-stat{background:linear-gradient(145deg,#1a2a40,#111c2c 70%);border-color:#7893b52b}
+html[data-theme="dark"] .income-stat{box-shadow:inset 0 2px #31d6a344,0 12px 28px #0002}
+html[data-theme="dark"] .expense-stat{box-shadow:inset 0 2px #ffad4844,0 12px 28px #0002}
+html[data-theme="dark"] .savings-stat{box-shadow:inset 0 2px #9c8bff44,0 12px 28px #0002}
+html[data-theme="dark"] .categories-widget{background:linear-gradient(145deg,#1c2940,#111c2c)}
+html[data-theme="dark"] .reference-goals-widget{background:linear-gradient(145deg,#1a2c3c,#111d2a)}
+html[data-theme="dark"] .reference-goal:nth-child(4n+1) .reference-goal-track span{background:linear-gradient(90deg,#267fe0,#50c9f1)}
+html[data-theme="dark"] .reference-goal:nth-child(4n+2) .reference-goal-track span{background:linear-gradient(90deg,#159a78,#4de0ad)}
+html[data-theme="dark"] .reference-goal:nth-child(4n+3) .reference-goal-track span{background:linear-gradient(90deg,#d77a32,#ffc05d)}
+html[data-theme="dark"] .reference-goal:nth-child(4n) .reference-goal-track span{background:linear-gradient(90deg,#8068d8,#b49aff)}
+/* Additional accent colours for existing banking components */
+html[data-theme="dark"] .action-icon{background:#123d3a;color:#42dfb3}
+html[data-theme="dark"] .action-icon.coral{background:#482d2a;color:#ff9c83}
+html[data-theme="dark"] .transfer-icon{background:#1b3658;color:#79baff}
+html[data-theme="dark"] .tx-symbol{background:#123d3a;color:#42dfb3}
+html[data-theme="dark"] .tx-symbol.negative{background:#482d2a;color:#ff9c83}
+html[data-theme="dark"] .positive-text,html[data-theme="dark"] .tx-amount{color:#42dfb3!important}
+html[data-theme="dark"] .negative-text{color:#ff9c83!important}
+html[data-theme="dark"] .alert.success{background:#123b34;color:#8ce8c8;border-color:#267d69}
+html[data-theme="dark"] .alert.error{background:#432827;color:#ffb2a5;border-color:#874b45}
+html[data-theme="dark"] .alert.warning{background:#46351e;color:#ffd18a;border-color:#8c6934}
+html[data-theme="dark"] .admin-metric:nth-child(4n+1){border-top:2px solid #4aa8f0}
+html[data-theme="dark"] .admin-metric:nth-child(4n+2){border-top:2px solid #35d5a4}
+html[data-theme="dark"] .admin-metric:nth-child(4n+3){border-top:2px solid #ffad48}
+html[data-theme="dark"] .admin-metric:nth-child(4n){border-top:2px solid #a48aff}
+html[data-theme="dark"] .admin-sidebar .nav.active{box-shadow:inset 2px 0 #4aa8f0}
+html[data-theme="dark"] .admin-avatar{background:#302b50;color:#c3b5ff}
+html[data-theme="dark"] .admin-status{color:#c3b5ff}
+html[data-theme="dark"] .admin-count{color:#83c6fa;border-color:#3b6688}
+html[data-theme="dark"] .button:not(.secondary){background:linear-gradient(110deg,#347fc1,#4566a6);border-color:#6ba9df55}
+html[data-theme="dark"] .button.success{background:linear-gradient(110deg,#168b70,#1caa83);color:#f0fff9}
+html[data-theme="dark"] .button.danger{background:linear-gradient(110deg,#a94c49,#c66a55);color:#fff7f4}
+html[data-theme="dark"] .button.warning{background:linear-gradient(110deg,#a76a2c,#ce913c);color:#fffaf0}
