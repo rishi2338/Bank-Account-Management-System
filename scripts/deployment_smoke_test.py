@@ -64,8 +64,8 @@ def main():
 
     assert "ok" in app.get("/health").lower()
     login_page = app.get("/")
-    assert "Account sign-in" in login_page
-    assert "TEST EMAIL ADDRESS" in login_page
+    assert "Sign in to your account" in login_page
+    assert "EMAIL ADDRESS" in login_page
     app.get("/register")
     app.get("/css/bank.css")
 
@@ -88,7 +88,7 @@ def main():
         "/",
     )
     assert status == 200
-    if "SIMULATED ACCOUNT BALANCE" not in dashboard:
+    if "AVAILABLE ACCOUNT BALANCE" not in dashboard:
         dashboard = app.get("/dashboard")
     assert "SIMULATED ACCOUNT BALANCE" in dashboard
     assert "75.00" not in dashboard
@@ -118,11 +118,11 @@ def main():
     assert receipt_match, "Transaction history did not expose a receipt link"
     receipt = app.get("/receipt/" + receipt_match.group(1))
     assert "Withdrawal successful" in receipt
-    assert "Print / Save PDF" in receipt
+    assert "Download PDF" in receipt
     statement = app.get("/statement.csv")
     assert "Transaction ID,Date,Type,Description,Amount (INR)" in statement
     assert "WITHDRAWAL" in statement
-    assert "cashflowChart" in dashboard
+    assert "Your cash flow" in dashboard
 
     # End the customer session, then verify the separate admin login and page.
     app.post_form("/logout", {}, "/dashboard")
@@ -135,6 +135,8 @@ def main():
     if "Administration" not in admin_page:
         admin_page = app.get("/admin")
     assert "Administration" in admin_page
+    assert "Account portfolio" in admin_page
+    assert "portfolio-ring" in admin_page
     assert "smoke-test@example.test" in admin_page
 
     print("PASS: container boot, health, login, registration, dashboard, currency rendering,")
