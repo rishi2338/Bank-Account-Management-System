@@ -1,0 +1,52 @@
+name: Render deployment preflight
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  container-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build the exact Docker image used by Render
+        run: docker build --pull -t northstar-bank:preflight .
+
+      - name: Start isolated test deployment
+        run: |
+          docker run -d --name northstar-preflight \
+            -p 10000:10000 \
+            -e PORT=10000 \
+            -e DB_URL=jdbc:sqlite:/tmp/northstar-preflight.db \
+            -e ADMIN_EMAIL=admin@example.test \
+            -e ADMIN_PASSWORD=SmokeAdmin-Only-2026 \
+            northstar-bank:preflight
+
+      - name: Wait for application health
+        run: |
+          for attempt in $(seq 1 45); do
+            if curl --fail --silent http://127.0.0.1:10000/health; then
+              echo "Application health check passed."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Application did not become healthy."
+          docker logs northstar-preflight
+          exit 1
+
+      - name: Exercise registration, login, dashboard, transactions and admin
+        run: python3 scripts/deployment_smoke_test.py http://127.0.0.1:10000
+
+      - name: Print container logs if any step failed
+        if: failure()
+        run: docker logs northstar-preflight || true
+
+      - name: Stop test container
+        if: always()
+        run: docker rm -f northstar-preflight || true
