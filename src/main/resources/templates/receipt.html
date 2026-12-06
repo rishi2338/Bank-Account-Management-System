@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transaction slip | Northstar</title><link rel="stylesheet" th:href="@{/css/bank.css}"></head>
+<body class="app-body receipt-page">
+<main class="receipt-shell">
+<div class="receipt-actions"><a class="button secondary" href="/transactions">← Transactions</a><button class="button" type="button" onclick="window.print()">Print / Save PDF</button></div>
+<article class="receipt-paper">
+<header class="receipt-brand"><div><strong>NORTHSTAR</strong><small>ACCOUNT PORTAL · TRANSACTION RECORD</small></div><span class="receipt-mark">N</span></header>
+<div class="receipt-status"><span>✓</span><div><strong th:text="${transaction.type() == 'WITHDRAWAL' ? 'Withdrawal successful' : (transaction.type() == 'DEPOSIT' or transaction.type() == 'ADMIN_CREDIT' ? 'Deposit confirmation' : (transaction.type() == 'TRANSFER_OUT' ? 'Transfer sent' : (transaction.type() == 'TRANSFER_IN' ? 'Transfer received' : 'Transaction recorded')))}">Transaction recorded</strong><small>Simulated transaction completed</small></div></div>
+<div class="receipt-amount"><small th:text="${transaction.type() == 'WITHDRAWAL' ? 'WITHDRAWAL AMOUNT' : (transaction.type() == 'DEPOSIT' ? 'DEPOSIT AMOUNT' : 'TRANSACTION AMOUNT')}">TRANSACTION AMOUNT</small><strong th:text="${'₹' + #numbers.formatDecimal(transaction.amount(), 1, 'COMMA', 2, 'POINT')}">₹0.00</strong></div>
+<div class="receipt-divider"></div>
+<div class="receipt-details">
+<div><span>Receipt reference</span><strong th:text="${receiptNumber}">NS-00000000-0</strong></div>
+<div><span>Transaction ID</span><strong th:text="${transaction.id()}">0</strong></div>
+<div><span>Account holder</span><strong th:text="${account.holder()}">Account holder</strong></div>
+<div><span>Account number</span><strong th:text="|•••• •••• ${#strings.substring(account.number(), #strings.length(account.number()) - 4)}|">•••• 0000</strong></div>
+<div><span>Transaction type</span><strong th:text="${transaction.type()}">WITHDRAWAL</strong></div>
+<div><span>Date and time</span><strong th:text="${transaction.date()}">Date</strong></div>
+<div><span>Description</span><strong th:text="${transaction.note()}">Transaction description</strong></div>
+<div><span>Available balance after transaction</span><strong th:text="${'₹' + #numbers.formatDecimal(balance, 1, 'COMMA', 2, 'POINT')}">₹0.00</strong></div>
+</div>
+<div class="receipt-foot"><strong>Thank you for using Northstar</strong><p>This document is a transaction record for an academic software simulation. It is not a bank-issued receipt, proof of funds, or evidence of a real payment.</p><small>GENERATED ELECTRONICALLY · NO SIGNATURE REQUIRED</small></div>
+</article>
+</main>
+</body></html>
