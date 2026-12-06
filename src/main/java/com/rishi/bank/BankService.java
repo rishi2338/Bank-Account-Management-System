@@ -423,20 +423,19 @@ public class BankService {
     public List<Budget> monthlyBudgets(String owner)throws SQLException {
         List<Budget> rows=new ArrayList<>();
         String start=YearMonth.now().atDay(1).toString();
-        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement("SELECT category,monthly_limit FROM monthly_budgets WHERE owner_account=? ORDER BY category")) {
-            p.setString(1,owner);
-            try(ResultSet r=p.executeQuery()){while(r.next()) {
-                String category=r.getString(1);double limit=r.getDouble(2);
-                String types=switch(category){case "WITHDRAWALS"->"type='WITHDRAWAL'";case "TRANSFERS"->"type='TRANSFER_OUT'";default->"type='ADMIN_DEBIT'";};
-                double spent=0;
-                try(PreparedStatement q=c.prepareStatement("SELECT COALESCE(SUM(amount),0) FROM transactions WHERE account_no=? AND created_at>=? AND "+types)) {
-                    q.setString(1,owner);q.setString(2,start);try(ResultSet sum=q.executeQuery()){if(sum.next())spent=sum.getDouble(1);}
-                }
-                rows.add(new Budget(category,limit,spent));
-            }}
+        String sql="SELECT b.category,b.monthly_limit,COALESCE(SUM(CASE " +
+                "WHEN b.category='WITHDRAWALS' AND t.type='WITHDRAWAL' THEN t.amount " +
+                "WHEN b.category='TRANSFERS' AND t.type='TRANSFER_OUT' THEN t.amount " +
+                "WHEN b.category='OTHER' AND t.type='ADMIN_DEBIT' THEN t.amount ELSE 0 END),0) " +
+                "FROM monthly_budgets b LEFT JOIN transactions t ON t.account_no=b.owner_account AND t.created_at>=? " +
+                "WHERE b.owner_account=? GROUP BY b.category,b.monthly_limit ORDER BY b.category";
+        try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement(sql)) {
+            p.setString(1,start);p.setString(2,owner);
+            try(ResultSet r=p.executeQuery()){while(r.next())rows.add(new Budget(r.getString(1),r.getDouble(2),r.getDouble(3)));}
         }
         return rows;
     }
+
     private void validateAmount(double amount) {
         if (!Double.isFinite(amount) || amount <= 0) throw new IllegalArgumentException("Amount must be greater than zero.");
     }
