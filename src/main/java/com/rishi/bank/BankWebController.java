@@ -196,10 +196,44 @@ public class BankWebController {
         if (account == null) return "redirect:/";
         try {
             model.addAttribute("account", account);
-            model.addAttribute("transactions", bank.history(account.number()));
+            List<BankService.Transaction> history = bank.history(account.number());
+            model.addAttribute("transactions", history);
+            model.addAttribute("transactionCount", history.size());
+            model.addAttribute("totalCredits", history.stream().filter(tx -> isCredit(tx.type())).mapToDouble(BankService.Transaction::amount).sum());
+            model.addAttribute("totalDebits", history.stream().filter(tx -> !isCredit(tx.type())).mapToDouble(BankService.Transaction::amount).sum());
             return "transactions";
         } catch (Exception e) { return "redirect:/dashboard"; }
     }
+    @GetMapping(value="/admin/ledger.csv", produces="text/csv")
+    @ResponseBody
+    public String adminLedgerCsv(HttpSession session, HttpServletResponse response) {
+        if (!Boolean.TRUE.equals(session.getAttribute("isAdmin"))) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return "Administrator sign-in required";
+        }
+        try {
+            response.setHeader("Content-Disposition", "attachment; filename=northstar-admin-ledger.csv");
+            StringBuilder out = new StringBuilder("Date,Account,Customer,Type,Description,Amount (INR)").append((char)10);
+            for (BankService.AdminTransaction tx : bank.recentAdminTransactions(5000)) {
+                out.append(csvField(tx.date())).append(",")
+                   .append(csvField("•••• " + tx.accountNumber().substring(Math.max(0, tx.accountNumber().length() - 4)))).append(",")
+                   .append(csvField(tx.holder())).append(",")
+                   .append(csvField(tx.type())).append(",")
+                   .append(csvField(tx.note())).append(",")
+                   .append(String.format(Locale.US, "%.2f", tx.amount())).append((char)10);
+            }
+            return out.toString();
+        } catch (Exception e) {
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            return "Unable to export ledger";
+        }
+    }
+
+    private boolean isCredit(String type) {
+        String value = type == null ? "" : type.toUpperCase(Locale.ROOT);
+        return value.equals("DEPOSIT") || value.equals("ADMIN_CREDIT") || value.equals("TRANSFER_IN");
+    }
+
     @GetMapping(value="/statement.csv", produces="text/csv")
     @ResponseBody
     public String statementCsv(HttpSession session, HttpServletResponse response) {
