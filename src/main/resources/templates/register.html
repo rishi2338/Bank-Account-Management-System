@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create a demo profile | Account Portal Account Portal Demo</title><link rel="stylesheet" th:href="@{/css/bank.css}"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create account | Account Portal</title><link rel="stylesheet" th:href="@{/css/bank.css}"></head>
 <body>
-<div class="project-disclaimer" role="note"><strong>DEMO ENVIRONMENT</strong><span>Not a real bank or financial service. Never enter real passwords, personal details, or payment information. No real money is held or transferred.</span></div><header class="topbar"><a class="brand" href="/">ACCOUNT<span>PORTAL</span></a><a class="toplink" href="/">Back to sign in</a></header>
-<main class="single-layout"><section class="panel auth-panel wide"><p class="eyebrow">GET STARTED</p><h1>Create a demo profile</h1><p class="muted">Create a fictional profile for testing this demo application.</p>
+<header class="topbar"><a class="brand" href="/">ACCOUNT<span>PORTAL</span></a><a class="toplink" href="/">Back to sign in</a></header>
+<main class="single-layout"><section class="panel auth-panel wide"><p class="eyebrow">GET STARTED</p><h1>Create your account</h1><p class="muted">Enter your details to set up an account in this application. Use test information only.</p>
 <div class="alert error" th:if="${error}" th:text="${error}"></div>
 <form method="post" th:action="@{/register}" class="stack">
 <label>TEST PROFILE NAME<input name="name" required minlength="2" maxlength="120" autocomplete="name" placeholder="Your full name"></label>
@@ -11,4 +11,4 @@
 <label>CREATE TEST PASSWORD<input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></label>
 <label>SIMULATED STARTING BALANCE (INR)<input name="openingDeposit" type="number" min="0" step="0.01" value="0" required></label>
 <button class="button primary" type="submit">Create test profile <span>→</span></button>
-</form><p class="demo-note">Demo environment only. Do not enter real personal or financial information.</p></section></main></body></html>
+</form><p class="demo-note">Software project only. It does not provide real banking services or process real funds. Use test information only.</p></section></main></body></html>
