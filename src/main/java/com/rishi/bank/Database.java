@@ -105,6 +105,10 @@ public final class Database {
                     : "CREATE TABLE IF NOT EXISTS scheduled_transfers (id INTEGER PRIMARY KEY AUTOINCREMENT, owner_account TEXT NOT NULL, beneficiary_id INTEGER NOT NULL, amount REAL NOT NULL CHECK(amount > 0), scheduled_date TEXT NOT NULL, note TEXT, status TEXT NOT NULL DEFAULT 'PENDING', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(owner_account) REFERENCES accounts(account_no), FOREIGN KEY(beneficiary_id) REFERENCES beneficiaries(id))";
             statement.execute(beneficiaries);
             statement.execute(schedules);
+            String friends = useTiDb()
+                    ? "CREATE TABLE IF NOT EXISTS friends (id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, owner_account VARCHAR(15) NOT NULL, friend_account VARCHAR(15) NOT NULL, display_name VARCHAR(80) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY uq_friend_owner_account(owner_account,friend_account), CONSTRAINT fk_friend_owner FOREIGN KEY(owner_account) REFERENCES accounts(account_no), CONSTRAINT fk_friend_account FOREIGN KEY(friend_account) REFERENCES accounts(account_no))"
+                    : "CREATE TABLE IF NOT EXISTS friends (id INTEGER PRIMARY KEY AUTOINCREMENT, owner_account TEXT NOT NULL, friend_account TEXT NOT NULL, display_name TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(owner_account,friend_account), FOREIGN KEY(owner_account) REFERENCES accounts(account_no), FOREIGN KEY(friend_account) REFERENCES accounts(account_no))";
+            statement.execute(friends);
             ensureEmailIndex(connection);
         } catch (SQLException e) {
             throw new IllegalStateException("Could not initialize database: " + e.getMessage(), e);
