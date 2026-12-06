@@ -11,7 +11,8 @@ import java.util.List;
 public class BankService {
     public record Account(String number, String holder, double balance) {}
     public record Transaction(String type, double amount, String note, String date) {}
-    public record AccountSummary(String number, String holder, String email, double balance, String createdAt) {}
+    public record AccountSummary(String number, String holder, String email, double balance, String createdAt, String status) {}
+    public record AdminTransaction(String accountNumber, String holder, String type, double amount, String note, String date) {}
     private final SecureRandom random = new SecureRandom();
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
@@ -59,10 +60,10 @@ public class BankService {
     public Account login(String email, String password) throws SQLException {
         if (email == null || password == null) return null;
         try (Connection c = Database.connect(); PreparedStatement p = c.prepareStatement(
-                "SELECT account_no,holder_name,balance,pin_hash FROM accounts WHERE LOWER(email)=LOWER(?)")) {
+                "SELECT account_no,holder_name,balance,pin_hash,account_status FROM accounts WHERE LOWER(email)=LOWER(?)")) {
             p.setString(1, email.trim());
             try (ResultSet r = p.executeQuery()) {
-                if (!r.next() || !verifyPassword(password, r.getString("pin_hash"))) return null;
+                if (!r.next() || !"ACTIVE".equalsIgnoreCase(r.getString("account_status")) || !verifyPassword(password, r.getString("pin_hash"))) return null;
                 String hash = r.getString("pin_hash");
                 if (hash != null && hash.matches("[0-9a-fA-F]{64}")) {
                     try (PreparedStatement update = c.prepareStatement("UPDATE accounts SET pin_hash=? WHERE account_no=?")) {
@@ -87,13 +88,47 @@ public class BankService {
     public List<AccountSummary> allAccounts() throws SQLException {
         List<AccountSummary> rows=new ArrayList<>();
         try(Connection c=Database.connect();PreparedStatement p=c.prepareStatement(
-                "SELECT account_no,holder_name,email,balance,created_at FROM accounts ORDER BY created_at DESC");
+                "SELECT account_no,holder_name,email,balance,created_at,account_status FROM accounts ORDER BY created_at DESC");
             ResultSet r=p.executeQuery()){
-            while(r.next()) rows.add(new AccountSummary(r.getString(1),r.getString(2),r.getString(3),r.getDouble(4),r.getString(5)));
+            while(r.next()) rows.add(new AccountSummary(r.getString(1),r.getString(2),r.getString(3),r.getDouble(4),r.getString(5),r.getString(6)));
         }
         return rows;
     }
 
+    public long activeAccounts() throws SQLException { return scalar("SELECT COUNT(*) FROM accounts WHERE account_status='ACTIVE'"); }
+    public long suspendedAccounts() throws SQLException { return scalar("SELECT COUNT(*) FROM accounts WHERE account_status='SUSPENDED'"); }
+    public List<AdminTransaction> recentAdminTransactions(int limit) throws SQLException {
+        List<AdminTransaction> rows = new ArrayList<>();
+        try (Connection c = Database.connect(); PreparedStatement p = c.prepareStatement(
+                "SELECT t.account_no,a.holder_name,t.type,t.amount,t.note,t.created_at FROM transactions t JOIN accounts a ON a.account_no=t.account_no ORDER BY t.id DESC LIMIT ?")) {
+            p.setInt(1, Math.max(1, Math.min(limit, 500)));
+            try (ResultSet r = p.executeQuery()) {
+                while (r.next()) rows.add(new AdminTransaction(r.getString(1),r.getString(2),r.getString(3),r.getDouble(4),r.getString(5),r.getString(6)));
+            }
+        }
+        return rows;
+    }
+    public void setAccountStatus(String number, String status) throws SQLException {
+        if (!"ACTIVE".equals(status) && !"SUSPENDED".equals(status)) throw new IllegalArgumentException("Invalid account status.");
+        try (Connection c = Database.connect(); PreparedStatement p = c.prepareStatement("UPDATE accounts SET account_status=? WHERE account_no=?")) {
+            p.setString(1,status); p.setString(2,number);
+            if (p.executeUpdate()!=1) throw new IllegalArgumentException("Account not found.");
+        }
+    }
+    public void adminAdjustBalance(String number, double amount, boolean credit, String reason) throws SQLException {
+        validateAmount(amount);
+        if (reason == null || reason.trim().length()<5 || reason.trim().length()>180) throw new IllegalArgumentException("Enter an adjustment reason between 5 and 180 characters.");
+        try (Connection c=Database.connect()) {
+            c.setAutoCommit(false);
+            String sql=credit ? "UPDATE accounts SET balance=balance+? WHERE account_no=?" : "UPDATE accounts SET balance=balance-? WHERE account_no=? AND balance>=?";
+            try (PreparedStatement p=c.prepareStatement(sql)) {
+                p.setDouble(1,amount); p.setString(2,number); if(!credit) p.setDouble(3,amount);
+                if(p.executeUpdate()!=1) throw new IllegalArgumentException("Account not found or insufficient balance.");
+            }
+            addTransaction(c,number,credit?"ADMIN_CREDIT":"ADMIN_DEBIT",amount,"Admin adjustment: "+reason.trim());
+            c.commit();
+        }
+    }
     public double balance(String number) throws SQLException {
         try (Connection c = Database.connect(); PreparedStatement p = c.prepareStatement("SELECT balance FROM accounts WHERE account_no=?")) {
             p.setString(1, number); try (ResultSet r = p.executeQuery()) {
