@@ -726,3 +726,63 @@ body.admin-body{
  .customer-body .feature-row,.customer-body .friend-card,.customer-body .cashflow-bar,.admin-body .admin-metric{transition:none!important}
  .customer-body .feature-row:hover,.customer-body .friend-card:hover,.admin-body .admin-metric:hover{transform:none}
 }
+
+
+/* People & Payments — contact hub inspired by leading global fintech UX */
+.customer-body .friends-panel{padding:30px;overflow:hidden}
+.customer-body .people-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-bottom:23px;border-bottom:1px solid #b9cce226}
+.customer-body .people-kicker{margin:0 0 9px;color:#a9bfd8;font-size:9px;font-weight:700;letter-spacing:2px}
+.customer-body .people-heading h2{margin:0;color:#f3f6fa;font-family:Georgia,"Times New Roman",serif;font-size:30px;font-weight:400;letter-spacing:.1px}
+.customer-body .people-heading .muted{margin:8px 0 0;color:#9eafc3;font-size:11px}
+.customer-body .people-total{min-width:112px;padding:13px 17px;border:1px solid #b9cce238;border-radius:6px;background:linear-gradient(145deg,#d9e6f012,#8ca8c008);text-align:center}
+.customer-body .people-total strong{display:block;color:#edf3fa;font-family:Georgia,"Times New Roman",serif;font-size:30px;font-weight:400;line-height:1.1}
+.customer-body .people-total span{display:block;margin-top:6px;color:#9eafc3;font-size:8px;letter-spacing:1.25px}
+.customer-body .people-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:20px 0}
+.customer-body .people-search{display:flex;align-items:center;gap:10px;flex:1;max-width:440px;padding:0 14px;border:1px solid #a9bfd83a;border-radius:5px;background:#071626;color:#a9bfd8}
+.customer-body .people-search>span{font-size:21px;line-height:1}
+.customer-body .people-search input{width:100%;min-height:43px;border:0;outline:0;background:transparent;color:#edf3fa;font-size:11px}
+.customer-body .people-search input::placeholder{color:#778ca4}
+.customer-body .people-visible{color:#9eafc3;font-size:9px;letter-spacing:1.1px;white-space:nowrap}
+.customer-body .people-add{padding:18px 18px 16px;border:1px solid #b9cce226;border-radius:6px;background:linear-gradient(105deg,#c2d5e611,#c2d5e604)}
+.customer-body .people-add-copy strong{display:block;color:#e8eff7;font-size:12px;font-weight:650}
+.customer-body .people-add-copy small{display:block;margin-top:5px;color:#93a8bf;font-size:10px}
+.customer-body .people-add .friends-form{display:grid;grid-template-columns:1fr 1.35fr auto;margin:14px 0 0;gap:9px}
+.customer-body .people-add .friends-form input{min-width:0}
+.customer-body .people-add .friends-form button{white-space:nowrap}
+.customer-body .people-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:20px}
+.customer-body .people-card{min-width:0;padding:17px 16px 14px;border:1px solid #a9bfd82b;border-radius:7px;background:linear-gradient(150deg,#172f49 0%,#10243a 60%,#0b1a2b 100%);box-shadow:0 12px 28px #0002;transition:transform .2s,border-color .2s,box-shadow .2s}
+.customer-body .people-card:hover{transform:translateY(-3px);border-color:#c2d5e277;box-shadow:0 18px 35px #0004}
+.customer-body .people-card[hidden]{display:none}
+.customer-body .people-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.customer-body .people-avatar{display:grid;place-items:center;width:45px;height:45px;border:1px solid #e2ebf066;border-radius:50%;background:linear-gradient(145deg,#e0e9f3,#819ab5);color:#102238;font-family:Georgia,"Times New Roman",serif;font-size:20px;box-shadow:0 5px 16px #0003}
+.customer-body .people-account-tag{padding:5px 7px;border:1px solid #b8cce32d;border-radius:3px;color:#a9bfd8;font-size:7px;letter-spacing:1px;white-space:nowrap}
+.customer-body .people-identity{display:grid;gap:4px;margin:15px 0 16px}
+.customer-body .people-identity strong{overflow:hidden;color:#f2f5f9;font-family:Georgia,"Times New Roman",serif;font-size:18px;font-weight:400;text-overflow:ellipsis;white-space:nowrap}
+.customer-body .people-identity span{overflow:hidden;color:#9eb1c7;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.customer-body .people-account{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #b9cce221;border-bottom:1px solid #b9cce221}
+.customer-body .people-account span{color:#8399b1;font-size:7px;letter-spacing:1.1px}
+.customer-body .people-account strong{color:#d9e4ef;font-size:9px;font-weight:600;letter-spacing:1px;white-space:nowrap}
+.customer-body .people-card-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:12px}
+.customer-body .people-send{display:flex;align-items:center;gap:10px;padding:8px 11px;border:1px solid #bdcfe34f;border-radius:4px;background:linear-gradient(110deg,#d5e2ef,#a9bfd8);color:#102238;font-size:9px;font-weight:700;letter-spacing:.25px;cursor:pointer;transition:filter .2s,transform .2s}
+.customer-body .people-send:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.customer-body .people-send span{font-size:13px}
+.customer-body .people-remove{padding:7px 5px;border:0;background:transparent;color:#9aadc2;font-size:9px;cursor:pointer}
+.customer-body .people-remove:hover{color:#f0b8b8}
+.customer-body .people-no-results,.customer-body .people-empty{padding:28px 18px;margin-top:18px;border:1px dashed #a9bfd84a;border-radius:6px;color:#9eb1c7;text-align:center;font-size:11px}
+.customer-body .people-empty-mark{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 12px;border:1px solid #b9cce255;border-radius:50%;color:#d6e2ef;font-size:24px}
+.customer-body .people-empty strong{color:#eaf0f7;font-family:Georgia,"Times New Roman",serif;font-size:18px;font-weight:400}
+.customer-body .people-empty p{max-width:330px;margin:8px auto 0;line-height:1.7}
+.customer-body .people-no-results[hidden]{display:none}
+@media(max-width:1050px){.customer-body .people-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .customer-body .friends-panel{padding:21px 17px}
+ .customer-body .people-heading h2{font-size:25px}
+ .customer-body .people-total{min-width:86px;padding:10px}
+ .customer-body .people-add .friends-form{grid-template-columns:1fr}
+ .customer-body .people-add .friends-form button{width:100%}
+ .customer-body .people-grid{grid-template-columns:1fr}
+ .customer-body .people-toolbar{align-items:stretch;flex-direction:column}
+ .customer-body .people-search{max-width:none}
+ .customer-body .people-visible{text-align:right}
+}
+@media(prefers-reduced-motion:reduce){.customer-body .people-card,.customer-body .people-send{transition:none}.customer-body .people-card:hover,.customer-body .people-send:hover{transform:none}}
