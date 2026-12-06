@@ -524,3 +524,35 @@ body.admin-body{
 @media(prefers-reduced-motion:reduce){
   .app-body .nav,.customer-body .fact-card,.customer-body .cashflow-month{transition:none!important}
 }
+
+/* Operational banking features — activity centre and admin monitoring */
+.recent-activity-panel{margin-top:22px;padding:25px}
+.recent-activity-panel .section-head h2,
+.transaction-centre .section-head h2{font-family:Georgia,"Times New Roman",serif;font-size:23px;font-weight:400}
+.activity-footer{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:18px;border-top:1px solid #a9bfd81c}
+.transaction-summary{margin-top:22px}
+.transaction-centre{padding:25px;margin-top:20px}
+.transaction-filters{display:grid;grid-template-columns:minmax(220px,1fr) minmax(190px,.55fr) auto;align-items:center;gap:12px;margin:0 0 18px}
+.transaction-filters input,.transaction-filters select,.ledger-tools select{
+  min-width:0;width:100%;padding:12px 14px;border:1px solid #536a84;border-radius:4px;
+  background:#091728;color:#edf2f8;font:inherit;font-size:11px;outline:none
+}
+.transaction-filters input:focus,.transaction-filters select:focus,.ledger-tools select:focus{
+  border-color:#a9bfd8;box-shadow:0 0 0 3px #a9bfd81b
+}
+.transaction-filters>span{white-space:nowrap;text-align:right;font-size:10px}
+.transaction-entry[hidden],.ledger-entry[hidden]{display:none}
+.ledger-tools{display:grid;grid-template-columns:minmax(220px,1fr) minmax(180px,.45fr) auto}
+.ledger-tools input{width:100%}
+.ledger-tools select{width:100%}
+.ledger-tools>span{white-space:nowrap;text-align:right;font-size:10px}
+.admin-table-panel .receipt-actions{align-items:center;margin:0}
+.admin-table-panel .receipt-actions .button{white-space:nowrap}
+@media(max-width:760px){
+ .recent-activity-panel,.transaction-centre{padding:18px}
+ .transaction-filters,.ledger-tools{grid-template-columns:1fr}
+ .transaction-filters>span,.ledger-tools>span{text-align:left}
+ .activity-footer{justify-content:stretch}
+ .activity-footer .button{flex:1}
+ .admin-table-panel .section-head{align-items:flex-start;flex-direction:column}
+}
